@@ -8,6 +8,8 @@
 require "net/http"
 require "uri"
 
+require "ReconTool/mitre"
+
 module ReconTool
   module Secrets
     class Scanner
@@ -15,12 +17,14 @@ module ReconTool
       # group holding the secret value (0 = the whole match). `confidence` is a
       # coarse triage hint: high (structured, very unlikely to be a false
       # positive), medium (structured but occasionally generic), low (heuristic).
+      # `mitre` lists the ATT&CK techniques the exposure maps to (see Mitre).
       SIGNATURES = [
         {
           type: "aws_access_key_id",
           category: "cloud",
           confidence: "high",
           description: "AWS Access Key ID",
+          mitre: ["T1552.001", "T1078.004"],
           pattern: /\b(AKIA[0-9A-Z]{16})\b/,
           group: 1
         },
@@ -29,6 +33,7 @@ module ReconTool
           category: "cloud",
           confidence: "high",
           description: "AWS Secret Access Key",
+          mitre: ["T1552.001", "T1078.004"],
           pattern: %r{aws_secret_access_key\s*[:=]\s*["']([A-Za-z0-9/+=]{40})["']}i,
           group: 1
         },
@@ -37,6 +42,7 @@ module ReconTool
           category: "cloud",
           confidence: "high",
           description: "Google API key",
+          mitre: ["T1528", "T1078.004"],
           pattern: /\b(AIza[0-9A-Za-z\-_]{35})\b/,
           group: 1
         },
@@ -45,6 +51,7 @@ module ReconTool
           category: "cloud",
           confidence: "medium",
           description: "Google OAuth client ID",
+          mitre: ["T1528", "T1592.002"],
           pattern: /\b([0-9]{10,}-[0-9a-z_]{32}\.apps\.googleusercontent\.com)\b/,
           group: 1
         },
@@ -54,6 +61,7 @@ module ReconTool
           category: "vcs",
           confidence: "high",
           description: "GitHub personal access / OAuth token",
+          mitre: %w[T1528 T1078],
           pattern: /\b(gh[pousr]_[A-Za-z0-9]{36,255})\b/,
           group: 1
         },
@@ -62,6 +70,7 @@ module ReconTool
           category: "vcs",
           confidence: "high",
           description: "GitHub fine-grained personal access token",
+          mitre: %w[T1528 T1078],
           pattern: /\b(github_pat_[A-Za-z0-9_]{22,255})\b/,
           group: 1
         },
@@ -70,6 +79,7 @@ module ReconTool
           category: "vcs",
           confidence: "high",
           description: "GitLab personal access token",
+          mitre: %w[T1528 T1078],
           pattern: /\b(glpat-[A-Za-z0-9\-_]{20,})\b/,
           group: 1
         },
@@ -79,6 +89,7 @@ module ReconTool
           category: "chat",
           confidence: "high",
           description: "Slack API token",
+          mitre: %w[T1528 T1078],
           pattern: /\b(xox[baprs]-[A-Za-z0-9-]{10,72})\b/,
           group: 1
         },
@@ -87,6 +98,7 @@ module ReconTool
           category: "chat",
           confidence: "high",
           description: "Slack incoming webhook URL",
+          mitre: ["T1528"],
           pattern: %r{(https://hooks\.slack\.com/services/[A-Za-z0-9_/-]+)},
           group: 1
         },
@@ -96,6 +108,7 @@ module ReconTool
           category: "payment",
           confidence: "high",
           description: "Stripe secret / publishable / restricted key",
+          mitre: %w[T1528 T1078],
           pattern: /\b((?:sk|pk|rk)_(?:live|test)_[A-Za-z0-9]{16,})\b/,
           group: 1
         },
@@ -104,6 +117,7 @@ module ReconTool
           category: "payment",
           confidence: "high",
           description: "Square access token",
+          mitre: %w[T1528 T1078],
           pattern: /\b(sq0atp-[0-9A-Za-z\-_]{22})\b/,
           group: 1
         },
@@ -113,6 +127,7 @@ module ReconTool
           category: "saas",
           confidence: "high",
           description: "SendGrid API key",
+          mitre: ["T1528"],
           pattern: /\b(SG\.[A-Za-z0-9_-]{22}\.[A-Za-z0-9_-]{43})\b/,
           group: 1
         },
@@ -121,6 +136,7 @@ module ReconTool
           category: "saas",
           confidence: "medium",
           description: "Mailgun API key",
+          mitre: ["T1528"],
           pattern: /\b(key-[0-9a-f]{32})\b/,
           group: 1
         },
@@ -129,6 +145,7 @@ module ReconTool
           category: "saas",
           confidence: "high",
           description: "Mailchimp API key",
+          mitre: ["T1528"],
           pattern: /\b([0-9a-f]{32}-us[0-9]{1,2})\b/,
           group: 1
         },
@@ -137,6 +154,7 @@ module ReconTool
           category: "saas",
           confidence: "medium",
           description: "Twilio API key SID",
+          mitre: ["T1528"],
           pattern: /\b(SK[0-9a-fA-F]{32})\b/,
           group: 1
         },
@@ -146,6 +164,7 @@ module ReconTool
           category: "observability",
           confidence: "high",
           description: "Datadog client token",
+          mitre: ["T1528", "T1592.002"],
           pattern: /client[_-]?token\s*[:=]\s*["']([a-zA-Z0-9]{32})["']/i,
           group: 1
         },
@@ -154,6 +173,7 @@ module ReconTool
           category: "observability",
           confidence: "high",
           description: "Datadog application key",
+          mitre: %w[T1528 T1078],
           pattern: /(?:app|application)[_-]?key\s*[:=]\s*["']([a-f0-9]{40})["']/i,
           group: 1
         },
@@ -163,6 +183,7 @@ module ReconTool
           category: "auth",
           confidence: "medium",
           description: "JSON Web Token (JWT)",
+          mitre: ["T1528"],
           pattern: /\b(eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,})\b/,
           group: 1
         },
@@ -171,6 +192,7 @@ module ReconTool
           category: "auth",
           confidence: "high",
           description: "Embedded private key block",
+          mitre: ["T1552.004"],
           pattern: /-----BEGIN (?:RSA |EC |DSA |OPENSSH |PGP )?PRIVATE KEY-----/,
           group: 0
         },
@@ -179,6 +201,7 @@ module ReconTool
           category: "auth",
           confidence: "medium",
           description: "Credentials embedded in a URL",
+          mitre: ["T1552.001"],
           pattern: %r{[a-z][a-z0-9+.-]*://[^/\s:@]+:[^/\s@]+@}i,
           group: 0
         },
@@ -187,6 +210,7 @@ module ReconTool
           category: "auth",
           confidence: "low",
           description: "Generic hardcoded secret assignment (api_key/secret/token/password)",
+          mitre: ["T1552.001"],
           pattern: %r{
             (?:api[_-]?key|apikey|secret|token|password|passwd|pwd
               |access[_-]?token|auth[_-]?token|private[_-]?key)
@@ -315,6 +339,7 @@ module ReconTool
                 category: signature[:category],
                 confidence: signature[:confidence],
                 description: signature[:description],
+                mitre: ReconTool::Mitre.techniques(signature[:mitre]),
                 value: redact(value),
                 occurrences: []
               }
