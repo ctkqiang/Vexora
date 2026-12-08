@@ -187,7 +187,11 @@ module ReconTool
           category: "auth",
           confidence: "low",
           description: "Generic hardcoded secret assignment (api_key/secret/token/password)",
-          pattern: %r{(?:api[_-]?key|apikey|secret|token|password|passwd|pwd|access[_-]?token|auth[_-]?token|private[_-]?key)\s*[:=]\s*["']([A-Za-z0-9_\-./+=]{16,})["']}i,
+          pattern: %r{
+            (?:api[_-]?key|apikey|secret|token|password|passwd|pwd
+              |access[_-]?token|auth[_-]?token|private[_-]?key)
+            \s*[:=]\s*["']([A-Za-z0-9_\-./+=]{16,})["']
+          }ix,
           group: 1
         }
       ].freeze
