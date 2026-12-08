@@ -38,7 +38,7 @@ module ReconTool
 
       # Option definitions declared by this module (and inherited by children).
       def option_definitions
-        @option_definitions ||= {}
+        @option_definitions ||= superclass.respond_to?(:option_definitions) ? superclass.option_definitions.dup : {}
       end
 
       def option(name, description:, required: false, default: nil)
