@@ -68,8 +68,9 @@ in the output.
 ruby -Ilib exe/recontool -x "use secrets; set TARGET https://example.com; set RED_TEAM_NOTE authorized local pentest; run"
 ```
 
-Each finding reports its `type`, `category`, `confidence`, the redacted `value`
-and the source URL/line where it was seen:
+Each finding reports its `type`, `category`, `confidence`, the `mitre`
+techniques it maps to, the redacted `value`, and the source URL/line where it
+was seen:
 
 ```json
 {
@@ -80,6 +81,10 @@ and the source URL/line where it was seen:
       "type": "aws_access_key_id",
       "category": "cloud",
       "confidence": "high",
+      "mitre": [
+        { "id": "T1552.001", "name": "Unsecured Credentials: Credentials In Files", "tactic": "Credential Access" },
+        { "id": "T1078.004", "name": "Valid Accounts: Cloud Accounts", "tactic": "Defense Evasion, Persistence, Privilege Escalation, Initial Access" }
+      ],
       "value": "AKIA**************LE",
       "occurrences": [{ "source": "https://example.com/app.js", "line": 12 }]
     }
@@ -89,6 +94,41 @@ and the source URL/line where it was seen:
 
 Set `SCAN_SCRIPTS false` to scan only the target page, and `MAX_SCRIPTS` to cap
 how many same-origin scripts are fetched.
+
+### MITRE ATT&CK mapping
+
+Every signature maps to one or more ATT&CK techniques, resolved to a name and
+tactic in the output. Both modules share a single reference table
+(`lib/ReconTool/mitre.rb`):
+
+| Module | Signature | Techniques |
+| --- | --- | --- |
+| secrets | `aws_access_key_id`, `aws_secret_access_key` | T1552.001, T1078.004 |
+| secrets | `google_api_key` | T1528, T1078.004 |
+| secrets | `google_oauth_client_id` | T1528, T1592.002 |
+| secrets | `github_token`, `github_fine_grained_token`, `gitlab_token` | T1528, T1078 |
+| secrets | `slack_token`, `stripe_key`, `square_access_token`, `datadog_app_key` | T1528, T1078 |
+| secrets | `slack_webhook`, `sendgrid_api_key`, `mailgun_api_key`, `mailchimp_api_key`, `twilio_api_key`, `json_web_token` | T1528 |
+| secrets | `datadog_client_token` | T1528, T1592.002 |
+| secrets | `private_key_block` | T1552.004 |
+| secrets | `basic_auth_url`, `generic_secret_assignment` | T1552.001 |
+| datadog | `rum_sdk`, `logs_sdk`, `session_replay`, `intake_endpoints`, `apm_headers` | T1592.002 |
+| datadog | `credentials` | T1528, T1592.002 |
+
+Datadog findings are grouped by signature category, each carrying its `matches`
+and `mitre`:
+
+```json
+{
+  "datadog_detected": true,
+  "findings": {
+    "credentials": {
+      "matches": ["pub1234..."],
+      "mitre": [{ "id": "T1528", "name": "Steal Application Access Token", "tactic": "Credential Access" }]
+    }
+  }
+}
+```
 
 ### Console commands
 
