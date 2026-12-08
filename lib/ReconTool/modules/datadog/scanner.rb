@@ -5,6 +5,8 @@
 require "net/http"
 require "uri"
 
+require "ReconTool/mitre"
+
 module ReconTool
   module Datadog
     class Scanner
@@ -38,6 +40,16 @@ module ReconTool
         ]
       }.freeze
 
+      # ATT&CK techniques each signature category maps to (see ReconTool::Mitre).
+      MITRE = {
+        rum_sdk: ["T1592.002"],
+        logs_sdk: ["T1592.002"],
+        session_replay: ["T1592.002"],
+        intake_endpoints: ["T1592.002"],
+        credentials: ["T1528", "T1592.002"],
+        apm_headers: ["T1592.002"]
+      }.freeze
+
       def initialize(url, max_redirects: 5)
         @url = normalize_url(url)
         @max_redirects = max_redirects
@@ -61,11 +73,22 @@ module ReconTool
         SIGNATURES.each do |category, patterns|
           matches = patterns.flat_map { |regex| body.scan(regex).flatten }.uniq
 
-          findings[category] = matches unless matches.empty?
+          next if matches.empty?
+
+          findings[category] = {
+            matches: matches,
+            mitre: ReconTool::Mitre.techniques(MITRE[category])
+          }
         end
 
         dd_headers = headers.select { |key, _value| key.downcase.start_with?("x-datadog") }
-        findings[:apm_headers] = dd_headers unless dd_headers.empty?
+
+        unless dd_headers.empty?
+          findings[:apm_headers] = {
+            matches: dd_headers,
+            mitre: ReconTool::Mitre.techniques(MITRE[:apm_headers])
+          }
+        end
 
         {
           url: @url,
