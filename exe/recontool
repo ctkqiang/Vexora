@@ -1,0 +1,34 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require "ReconTool"
+require "optparse"
+
+options = {}
+
+OptionParser.new do |parser|
+  parser.banner = "Usage: recontool [options]"
+
+  parser.on("-x", "--execute SCRIPT", "Run console commands separated by ';' then exit") do |value|
+    options[:script] = value
+  end
+
+  parser.on("-r", "--resource FILE", "Run console commands from FILE then exit") do |value|
+    options[:file] = value
+  end
+
+  parser.on("-h", "--help", "Show this help") do
+    puts parser
+    exit
+  end
+end.parse!(ARGV)
+
+console = ReconTool::Console.new
+
+if options[:script]
+  console.run_script(options[:script])
+elsif options[:file]
+  console.run_script(File.read(options[:file]))
+else
+  console.start
+end

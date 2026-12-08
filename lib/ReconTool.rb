@@ -1,0 +1,13 @@
+# frozen_string_literal: true
+
+require "ReconTool/version"
+
+module ReconTool
+  class Error < StandardError; end
+end
+
+require "ReconTool/framework/module"
+require "ReconTool/framework/registry"
+require "ReconTool/framework/console"
+
+ReconTool::Registry.load_all

@@ -1,0 +1,24 @@
+AllCops:
+  TargetRubyVersion: 2.6
+  NewCops: disable
+  SuggestExtensions: false
+
+# The project uses double-quoted strings throughout.
+Style/StringLiterals:
+  EnforcedStyle: double_quotes
+
+Style/StringLiteralsInInterpolation:
+  EnforcedStyle: double_quotes
+
+# lib/ReconTool.rb is named after the gem on purpose.
+Naming/FileName:
+  Exclude:
+    - "lib/ReconTool.rb"
+
+# Small, deliberate codebase: the metric cops add noise without value.
+Metrics:
+  Enabled: false
+
+# The gemspec is scaffold-generated and still being filled in.
+Gemspec/RequiredRubyVersion:
+  Enabled: false
