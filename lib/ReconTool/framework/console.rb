@@ -161,7 +161,10 @@ module ReconTool
         @current.options.each do |option|
           value = option[:value].to_s
           value = "(unset)" if value.empty?
-          @output.puts "  #{option[:name].ljust(16)}#{value.ljust(20)}#{required_label(option[:required]).ljust(10)}#{option[:description]}"
+
+          name = option[:name].ljust(16)
+          required = required_label(option[:required]).ljust(10)
+          @output.puts "  #{name}#{value.ljust(20)}#{required}#{option[:description]}"
         end
         @output.puts
       end
