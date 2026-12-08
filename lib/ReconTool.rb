@@ -6,6 +6,7 @@ module ReconTool
   class Error < StandardError; end
 end
 
+require "ReconTool/mitre"
 require "ReconTool/framework/module"
 require "ReconTool/framework/registry"
 require "ReconTool/framework/console"
