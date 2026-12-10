@@ -2,9 +2,9 @@
 
 require_relative "test_helper"
 
-# Sample module used to exercise the ReconTool::Module base class. It is
+# Sample module used to exercise the Vexora::Module base class. It is
 # removed from the global registry so it does not leak into other tests.
-class SampleModule < ReconTool::Module
+class SampleModule < Vexora::Module
   describe "sample", "Sample module used by the tests", author: "QA"
 
   option "TARGET", description: "Target", required: true
@@ -15,7 +15,7 @@ class SampleModule < ReconTool::Module
   end
 end
 
-ReconTool::Registry.modules.delete(SampleModule)
+Vexora::Registry.modules.delete(SampleModule)
 
 class ModuleTest < Minitest::Test
   def setup
@@ -41,7 +41,7 @@ class ModuleTest < Minitest::Test
   end
 
   def test_set_unknown_option_raises
-    error = assert_raises(ReconTool::Error) { @mod.set("NOPE", "x") }
+    error = assert_raises(Vexora::Error) { @mod.set("NOPE", "x") }
 
     assert_match(/Unknown option/, error.message)
   end
@@ -68,7 +68,7 @@ class ModuleTest < Minitest::Test
   end
 
   def test_validate_raises_when_required_missing
-    error = assert_raises(ReconTool::Error) { @mod.validate! }
+    error = assert_raises(Vexora::Error) { @mod.validate! }
 
     assert_match(/TARGET/, error.message)
   end
@@ -97,6 +97,6 @@ class ModuleTest < Minitest::Test
   end
 
   def test_base_module_run_is_not_implemented
-    assert_raises(NotImplementedError) { ReconTool::Module.new.run }
+    assert_raises(NotImplementedError) { Vexora::Module.new.run }
   end
 end

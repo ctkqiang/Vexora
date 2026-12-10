@@ -4,7 +4,7 @@ require_relative "test_helper"
 
 class CommentsScannerTest < Minitest::Test
   def scanner(url, **options)
-    ReconTool::Comments::Scanner.new(url, **options)
+    Vexora::Comments::Scanner.new(url, **options)
   end
 
   def test_surfaces_interesting_comments

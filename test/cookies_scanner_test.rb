@@ -4,7 +4,7 @@ require_relative "test_helper"
 
 class CookiesScannerTest < Minitest::Test
   def scanner(url, **options)
-    ReconTool::Cookies::Scanner.new(url, **options)
+    Vexora::Cookies::Scanner.new(url, **options)
   end
 
   def test_flags_a_cookie_without_attributes

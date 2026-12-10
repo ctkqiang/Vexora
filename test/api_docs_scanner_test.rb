@@ -4,7 +4,7 @@ require_relative "test_helper"
 
 class ApiDocsScannerTest < Minitest::Test
   def scanner(url, **options)
-    ReconTool::ApiDocs::Scanner.new(url, **options)
+    Vexora::ApiDocs::Scanner.new(url, **options)
   end
 
   def test_discovers_exposed_api_documentation

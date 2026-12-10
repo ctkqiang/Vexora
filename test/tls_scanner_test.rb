@@ -4,7 +4,7 @@ require_relative "test_helper"
 
 class TlsScannerTest < Minitest::Test
   def scanner(url, **options)
-    ReconTool::Tls::Scanner.new(url, **options)
+    Vexora::Tls::Scanner.new(url, **options)
   end
 
   def test_defaults_to_port_443_for_https

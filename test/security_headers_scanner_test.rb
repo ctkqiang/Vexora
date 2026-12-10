@@ -4,7 +4,7 @@ require_relative "test_helper"
 
 class SecurityHeadersScannerTest < Minitest::Test
   def scanner(url, **options)
-    ReconTool::SecurityHeaders::Scanner.new(url, **options)
+    Vexora::SecurityHeaders::Scanner.new(url, **options)
   end
 
   def test_flags_missing_headers

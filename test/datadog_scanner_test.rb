@@ -4,7 +4,7 @@ require_relative "test_helper"
 
 class DatadogScannerTest < Minitest::Test
   def scanner(url, **options)
-    ReconTool::Datadog::Scanner.new(url, **options)
+    Vexora::Datadog::Scanner.new(url, **options)
   end
 
   def test_normalize_url_adds_https_when_missing

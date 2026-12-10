@@ -10,7 +10,7 @@ class SubdomainsScannerTest < Minitest::Test
   end
 
   def scanner(domain, body:, limit: 200)
-    ReconTool::Subdomains::Scanner.new(domain, http: FakeHttp.new(body), limit: limit)
+    Vexora::Subdomains::Scanner.new(domain, http: FakeHttp.new(body), limit: limit)
   end
 
   def test_parses_and_sorts_certificate_transparency_names

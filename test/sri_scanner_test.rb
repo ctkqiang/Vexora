@@ -4,7 +4,7 @@ require_relative "test_helper"
 
 class SriScannerTest < Minitest::Test
   def scanner(url, **options)
-    ReconTool::Sri::Scanner.new(url, **options)
+    Vexora::Sri::Scanner.new(url, **options)
   end
 
   def test_flags_cross_origin_assets_without_integrity

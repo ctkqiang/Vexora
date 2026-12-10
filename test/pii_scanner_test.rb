@@ -4,7 +4,7 @@ require_relative "test_helper"
 
 class PiiScannerTest < Minitest::Test
   def scanner(url, **options)
-    ReconTool::Pii::Scanner.new(url, **options)
+    Vexora::Pii::Scanner.new(url, **options)
   end
 
   def test_harvests_emails_and_phones

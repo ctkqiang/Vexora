@@ -4,7 +4,7 @@ require_relative "test_helper"
 
 class SecretsScannerTest < Minitest::Test
   def scanner(url, **options)
-    ReconTool::Secrets::Scanner.new(url, **options)
+    Vexora::Secrets::Scanner.new(url, **options)
   end
 
   def normalized(scanner)

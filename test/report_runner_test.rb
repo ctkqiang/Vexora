@@ -9,7 +9,7 @@ class ReportRunnerTest < Minitest::Test
     end
 
     def self.option_definitions
-      { "TARGET" => {}, "RED_TEAM_NOTE" => {} }
+      { "TARGET" => {} }
     end
 
     def initialize
@@ -36,11 +36,11 @@ class ReportRunnerTest < Minitest::Test
   end
 
   def runner(**options)
-    ReconTool::Report::Runner.new(target: "https://example.com", red_team_note: "note", **options)
+    Vexora::Report::Runner.new(target: "https://example.com", **options)
   end
 
   def with_modules(modules)
-    registry = ReconTool::Registry
+    registry = Vexora::Registry
     original = registry.instance_variable_get(:@modules)
     registry.instance_variable_set(:@modules, modules)
     yield
@@ -53,6 +53,7 @@ class ReportRunnerTest < Minitest::Test
 
     assert subject.send(:include?, "secrets")
     refute subject.send(:include?, "report")
+    refute subject.send(:include?, "all")
 
     assert runner(skip: "secrets").send(:include?, "secrets") == false
     assert runner(only: "secrets").send(:include?, "secrets")
@@ -74,7 +75,8 @@ class ReportRunnerTest < Minitest::Test
       assert_equal 1, result[:modules_run]
       assert_equal 0, result[:modules_with_findings]
       assert_equal "https://example.com", result[:results]["fake"][:target]
-      assert_equal "note", result[:red_team_note]
+      refute_empty result[:mitre]
+      assert_includes result[:mitre].map { |technique| technique[:id] }, "T1592.002"
     end
   end
 

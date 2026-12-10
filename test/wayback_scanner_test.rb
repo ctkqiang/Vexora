@@ -10,7 +10,7 @@ class WaybackScannerTest < Minitest::Test
   end
 
   def scanner(domain, body:, limit: 200)
-    ReconTool::Wayback::Scanner.new(domain, http: FakeHttp.new(body), limit: limit)
+    Vexora::Wayback::Scanner.new(domain, http: FakeHttp.new(body), limit: limit)
   end
 
   def test_extracts_original_urls_from_cdx_rows
@@ -25,7 +25,7 @@ class WaybackScannerTest < Minitest::Test
     result = scanner("example.com", body: body).scan
 
     assert_equal ["https://example.com/", "https://example.com/a"], result[:urls]
-    assert_equal(["T1596.003"], result[:mitre].map { |m| m[:id] })
+    assert_equal(["T1593", "T1596"], result[:mitre].map { |m| m[:id] })
   end
 
   def test_empty_and_invalid_responses_are_tolerated

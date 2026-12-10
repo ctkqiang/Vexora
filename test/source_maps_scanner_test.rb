@@ -4,7 +4,7 @@ require_relative "test_helper"
 
 class SourceMapsScannerTest < Minitest::Test
   def scanner(url, **options)
-    ReconTool::SourceMaps::Scanner.new(url, **options)
+    Vexora::SourceMaps::Scanner.new(url, **options)
   end
 
   def test_reports_publicly_fetchable_source_maps

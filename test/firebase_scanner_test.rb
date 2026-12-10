@@ -4,7 +4,7 @@ require_relative "test_helper"
 
 class FirebaseScannerTest < Minitest::Test
   def scanner(url, **options)
-    ReconTool::Firebase::Scanner.new(url, **options)
+    Vexora::Firebase::Scanner.new(url, **options)
   end
 
   def test_detects_and_redacts_firebase_config

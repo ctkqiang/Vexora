@@ -4,7 +4,7 @@ require_relative "test_helper"
 
 class VerboseErrorsScannerTest < Minitest::Test
   def scanner(url, **options)
-    ReconTool::VerboseErrors::Scanner.new(url, **options)
+    Vexora::VerboseErrors::Scanner.new(url, **options)
   end
 
   def test_detects_sql_errors

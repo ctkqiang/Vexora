@@ -4,7 +4,7 @@ require_relative "test_helper"
 
 class SensitivePathsScannerTest < Minitest::Test
   def scanner(url, **options)
-    ReconTool::SensitivePaths::Scanner.new(url, **options)
+    Vexora::SensitivePaths::Scanner.new(url, **options)
   end
 
   def test_reports_reachable_and_protected_paths
@@ -22,7 +22,7 @@ class SensitivePathsScannerTest < Minitest::Test
       assert_equal "high", by_path["/.env"][:severity]
       assert_equal "environment_file", by_path["/.env"][:type]
       assert_equal "medium", by_path["/server-status"][:severity]
-      assert_equal(%w[T1595.002 T1552.001], by_path["/.env"][:mitre].map { |m| m[:id] })
+      assert_equal(%w[T1595.002 T1595.003 T1552.001], by_path["/.env"][:mitre].map { |m| m[:id] })
     end
   end
 

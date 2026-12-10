@@ -4,7 +4,7 @@ require_relative "test_helper"
 
 class EndpointsScannerTest < Minitest::Test
   def scanner(url, **options)
-    ReconTool::Endpoints::Scanner.new(url, **options)
+    Vexora::Endpoints::Scanner.new(url, **options)
   end
 
   def test_harvests_api_paths_and_fetch_calls

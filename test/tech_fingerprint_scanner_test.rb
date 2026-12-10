@@ -4,7 +4,7 @@ require_relative "test_helper"
 
 class TechFingerprintScannerTest < Minitest::Test
   def scanner(url, **options)
-    ReconTool::TechFingerprint::Scanner.new(url, **options)
+    Vexora::TechFingerprint::Scanner.new(url, **options)
   end
 
   def test_detects_server_and_framework_headers

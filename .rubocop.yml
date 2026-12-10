@@ -10,10 +10,10 @@ Style/StringLiterals:
 Style/StringLiteralsInInterpolation:
   EnforcedStyle: double_quotes
 
-# lib/ReconTool.rb is named after the gem on purpose.
+# lib/Vexora.rb is named after the gem on purpose.
 Naming/FileName:
   Exclude:
-    - "lib/ReconTool.rb"
+    - "lib/Vexora.rb"
 
 # Small, deliberate codebase: the metric cops add noise without value.
 Metrics:

@@ -10,7 +10,7 @@ class HttpMethodsScannerTest < Minitest::Test
   end
 
   def scanner(url, **options)
-    ReconTool::HttpMethods::Scanner.new(url, **options)
+    Vexora::HttpMethods::Scanner.new(url, **options)
   end
 
   def test_enumerates_methods_and_flags_risky_ones

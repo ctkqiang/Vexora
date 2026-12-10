@@ -4,7 +4,7 @@ require_relative "test_helper"
 
 class CloudBucketsScannerTest < Minitest::Test
   def scanner(url, **options)
-    ReconTool::CloudBuckets::Scanner.new(url, **options)
+    Vexora::CloudBuckets::Scanner.new(url, **options)
   end
 
   def test_finds_buckets_across_providers

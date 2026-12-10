@@ -4,7 +4,7 @@ require_relative "test_helper"
 
 class FaviconScannerTest < Minitest::Test
   def scanner(url, **options)
-    ReconTool::Favicon::Scanner.new(url, **options)
+    Vexora::Favicon::Scanner.new(url, **options)
   end
 
   def test_computes_fingerprints

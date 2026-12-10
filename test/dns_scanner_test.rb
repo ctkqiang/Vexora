@@ -21,7 +21,7 @@ class DnsScannerTest < Minitest::Test
   RES = Resolv::DNS::Resource::IN
 
   def resolver(map)
-    ReconTool::Dns::Scanner.new("example.com", resolver: FakeResolver.new(map))
+    Vexora::Dns::Scanner.new("example.com", resolver: FakeResolver.new(map))
   end
 
   def test_collects_records_and_email_posture
@@ -53,8 +53,8 @@ class DnsScannerTest < Minitest::Test
   end
 
   def test_records_helpers_are_pure
-    assert_equal "v=spf1 -all", ReconTool::Dns::Records.spf(["v=spf1 -all"])
-    assert_nil ReconTool::Dns::Records.spf(["unrelated"])
-    assert_equal "v=DMARC1", ReconTool::Dns::Records.dmarc(["v=DMARC1"])
+    assert_equal "v=spf1 -all", Vexora::Dns::Records.spf(["v=spf1 -all"])
+    assert_nil Vexora::Dns::Records.spf(["unrelated"])
+    assert_equal "v=DMARC1", Vexora::Dns::Records.dmarc(["v=DMARC1"])
   end
 end

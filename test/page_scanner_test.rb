@@ -4,7 +4,7 @@ require_relative "test_helper"
 
 class PageScannerTest < Minitest::Test
   # A tiny scanner that records what the base class hands it.
-  class Recorder < ReconTool::PageScanner
+  class Recorder < Vexora::PageScanner
     attr_reader :received
 
     def analyze(response, resources)
@@ -58,7 +58,7 @@ class PageScannerTest < Minitest::Test
 
   def test_analyze_must_be_implemented
     assert_raises(NotImplementedError) do
-      ReconTool::PageScanner.new("https://example.com").send(:analyze, nil, [])
+      Vexora::PageScanner.new("https://example.com").send(:analyze, nil, [])
     end
   end
 end

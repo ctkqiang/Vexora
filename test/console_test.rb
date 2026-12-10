@@ -8,7 +8,7 @@ class ConsoleTest < Minitest::Test
   end
 
   def console
-    ReconTool::Console.new(input: StringIO.new(""), output: @output)
+    Vexora::Console.new(input: StringIO.new(""), output: @output)
   end
 
   def run_script(script)
@@ -32,7 +32,7 @@ class ConsoleTest < Minitest::Test
 
     assert_includes output, "Module options (secrets)"
     assert_includes output, "TARGET"
-    assert_includes output, "RED_TEAM_NOTE"
+    refute_includes output, "RED_TEAM_NOTE"
   end
 
   def test_set_prints_the_assignment
@@ -75,11 +75,47 @@ class ConsoleTest < Minitest::Test
   def test_run_against_a_local_target
     FakeServer.serve("/" => { body: "<html>AKIAIOSFODNN7EXAMPLE</html>" }) do |server|
       output = run_script(
-        "use secrets; set TARGET #{server.url}; set RED_TEAM_NOTE qa; run"
+        "use secrets; set TARGET #{server.url}; run"
       )
 
       assert_includes output, "\"secrets_found\": true"
       assert_includes output, "aws_access_key_id"
+      assert_includes output, "\"mitre\""
+      assert_includes output, "T1552.001"
+    end
+  end
+
+  def test_output_is_plain_when_not_a_tty
+    refute_includes run_script("show modules"), "\e["
+  end
+
+  def test_start_renders_the_banner_and_prompt
+    output = StringIO.new
+    console = Vexora::Console.new(input: StringIO.new("exit\n"), output: output, color: false)
+
+    console.start
+
+    assert_includes output.string, "V E X O R A"
+    assert_includes output.string, "vexora ❯"
+  end
+
+  def test_start_uses_ansi_when_color_is_enabled
+    output = StringIO.new
+    console = Vexora::Console.new(input: StringIO.new("exit\n"), output: output, color: true)
+
+    console.start
+
+    assert_includes output.string, "\e["
+  end
+
+  def test_run_highlights_json_when_color_is_enabled
+    FakeServer.serve("/" => { body: "<html></html>" }) do |server|
+      output = StringIO.new
+      console = Vexora::Console.new(input: StringIO.new(""), output: output, color: true)
+      console.run_script("use security_headers; set TARGET #{server.url}; run")
+
+      assert_includes output.string, "\e["
+      assert_includes output.string, "hsts"
     end
   end
 end

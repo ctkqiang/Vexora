@@ -4,7 +4,7 @@ require_relative "test_helper"
 
 class WafCdnScannerTest < Minitest::Test
   def scanner(url, **options)
-    ReconTool::WafCdn::Scanner.new(url, **options)
+    Vexora::WafCdn::Scanner.new(url, **options)
   end
 
   def test_detects_cloudflare_from_headers
@@ -16,7 +16,7 @@ class WafCdnScannerTest < Minitest::Test
 
       assert result[:detected]
       assert_includes vendors, "Cloudflare"
-      assert_equal(["T1592.002"], result[:findings].first[:mitre].map { |m| m[:id] })
+      assert_equal(["T1592.002", "T1596.004"], result[:findings].first[:mitre].map { |m| m[:id] })
     end
   end
 

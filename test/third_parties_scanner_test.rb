@@ -4,7 +4,7 @@ require_relative "test_helper"
 
 class ThirdPartiesScannerTest < Minitest::Test
   def scanner(url, **options)
-    ReconTool::ThirdParties::Scanner.new(url, **options)
+    Vexora::ThirdParties::Scanner.new(url, **options)
   end
 
   def test_groups_external_domains
