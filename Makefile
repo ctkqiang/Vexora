@@ -45,11 +45,12 @@ list: ## List the available tool modules
 	@ruby -Ilib exe/recontool -x "show modules"
 
 check: ## Syntax-check every Ruby source file
-	@find lib -name '*.rb' -print0 | xargs -0 -n1 ruby -c
-	@ruby -c exe/recontool
+	@find lib -name '*.rb' -print0 | xargs -0 -n1 ruby -c >/dev/null
+	@ruby -c exe/recontool >/dev/null
+	@echo "Syntax OK"
 
-test: check ## Run syntax checks and a load smoke test
-	@ruby -Ilib -e 'require "ReconTool"; puts "Loaded #{ReconTool::Registry.modules.size} module(s): #{ReconTool::Registry.modules.map(&:module_name).join(", ")}"'
+test: check ## Run the Minitest suite (verbose)
+	@ruby -Ilib -Itest -e 'Dir["test/**/*_test.rb"].sort.each { |file| require File.expand_path(file) }' -- -v
 
 format: ## Auto-correct style with RuboCop
 	$(call run_rubocop,-A)
