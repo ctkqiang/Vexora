@@ -1,0 +1,11 @@
+{
+  "context_servers": {
+    "vexora": {
+      "command": {
+        "path": "ruby",
+        "args": ["/absolute/path/to/Vexora/exe/vexora-mcp"],
+        "env": {}
+      }
+    }
+  }
+}

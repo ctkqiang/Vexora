@@ -1,0 +1,10 @@
+{
+  "servers": {
+    "vexora": {
+      "type": "stdio",
+      "command": "ruby",
+      "args": ["/absolute/path/to/Vexora/exe/vexora-mcp"],
+      "env": {}
+    }
+  }
+}

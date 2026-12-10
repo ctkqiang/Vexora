@@ -1,0 +1,16 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "vexora": {
+        "type": "local",
+        "command": ["ruby", "/absolute/path/to/Vexora/exe/vexora-mcp"],
+        "protocol": "legacy",
+        "timeout": {
+          "execution": 600000
+        },
+        "environment": {}
+      }
+    }
+  }
+}

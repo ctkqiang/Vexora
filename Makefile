@@ -1,4 +1,4 @@
-# ReconTool — developer Makefile
+# Vexora — developer Makefile
 #
 # Common tasks for the gem. Run `make` (or `make help`) to list the targets.
 # The gem has no runtime dependencies, so most targets run with plain Ruby and
@@ -10,8 +10,8 @@
 #   make check
 
 SHELL   := /bin/bash
-GEM     := ReconTool
-VERSION := $(shell ruby -Ilib -e 'require "ReconTool/version"; print ReconTool::VERSION' 2>/dev/null)
+GEM     := Vexora
+VERSION := $(shell ruby -Ilib -e 'require "Vexora/version"; print Vexora::VERSION' 2>/dev/null)
 # Prefer rubocop on PATH; fall back to rbenv, whose gemset may hold it even
 # when the shell's active Ruby (e.g. system Ruby) does not.
 RUBOCOP := $(shell command -v rubocop 2>/dev/null || (command -v rbenv >/dev/null 2>&1 && rbenv which rubocop 2>/dev/null))
@@ -27,7 +27,7 @@ endef
 
 .DEFAULT_GOAL := help
 
-.PHONY: help setup console run list check test format lint build clean version
+.PHONY: help setup console run list check test format lint build clean version mcp
 
 help: ## Show this help
 	@awk 'BEGIN {FS = ":.*## "; printf "Usage: make <target>\n\nTargets:\n"} /^[a-zA-Z_-]+:.*## / {printf "  %-10s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -36,17 +36,21 @@ setup: ## Install development dependencies (bundle install)
 	bundle install
 
 console: ## Open an interactive IRB console with the library loaded
-	@ruby -Ilib -e 'require "ReconTool"; require "irb"; IRB.start'
+	@ruby -Ilib -e 'require "Vexora"; require "irb"; IRB.start'
 
-run: ## Launch the ReconTool console; pass commands via ARGS="..."
-	@ruby -Ilib exe/recontool $(ARGS)
+run: ## Launch the Vexora console; pass commands via ARGS="..."
+	@ruby -Ilib exe/vexora $(ARGS)
 
 list: ## List the available tool modules
-	@ruby -Ilib exe/recontool -x "show modules"
+	@ruby -Ilib exe/vexora -x "show modules"
+
+mcp: ## Launch the Vexora MCP server (stdio)
+	@ruby -Ilib exe/vexora-mcp
 
 check: ## Syntax-check every Ruby source file
 	@find lib -name '*.rb' -print0 | xargs -0 -n1 ruby -c >/dev/null
-	@ruby -c exe/recontool >/dev/null
+	@ruby -c exe/vexora >/dev/null
+	@ruby -c exe/vexora-mcp >/dev/null
 	@echo "Syntax OK"
 
 test: check ## Run the Minitest suite (verbose)

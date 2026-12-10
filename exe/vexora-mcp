@@ -1,0 +1,11 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+$LOAD_PATH.unshift File.expand_path("../lib", __dir__)
+
+require "Vexora/mcp"
+
+$stdin.set_encoding("UTF-8") if $stdin.respond_to?(:set_encoding)
+$stdout.set_encoding("UTF-8") if $stdout.respond_to?(:set_encoding)
+
+Vexora::MCP::Server.new.run
