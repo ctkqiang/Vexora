@@ -1,6 +1,5 @@
 # frozen_string_literal: true
 
-require "base64"
 require "digest"
 
 require "Vexora/http"
@@ -48,7 +47,7 @@ module Vexora
       end
 
       def encode(data)
-        "#{Base64.strict_encode64(data).scan(/.{1,#{WRAP}}/).join("\n")}\n"
+        "#{[data].pack("m0").scan(/.{1,#{WRAP}}/).join("\n")}\n"
       end
 
       # MurmurHash3 x86 32-bit, returning a signed integer.

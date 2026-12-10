@@ -1,6 +1,5 @@
 # frozen_string_literal: true
 
-require "base64"
 require "json"
 
 require "Vexora/page_scanner"
@@ -80,7 +79,7 @@ module Vexora
 
         padded = segment.tr("-_", "+/")
         padded += "=" * ((4 - (padded.length % 4)) % 4)
-        JSON.parse(Base64.decode64(padded))
+        JSON.parse(padded.unpack1("m"))
       rescue JSON::ParserError
         nil
       end

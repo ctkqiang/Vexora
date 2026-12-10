@@ -1,6 +1,9 @@
 #!/usr/bin/env ruby
 # frozen_string_literal: true
 
+lib = File.expand_path("../lib", __dir__)
+$LOAD_PATH.unshift(lib) if File.directory?(lib) && !$LOAD_PATH.include?(lib)
+
 require "Vexora"
 require "optparse"
 
@@ -15,6 +18,11 @@ OptionParser.new do |parser|
 
   parser.on("-r", "--resource FILE", "Run console commands from FILE then exit") do |value|
     options[:file] = value
+  end
+
+  parser.on("-v", "--version", "Show Vexora version") do
+    puts "Vexora #{Vexora::VERSION}"
+    exit
   end
 
   parser.on("-h", "--help", "Show this help") do

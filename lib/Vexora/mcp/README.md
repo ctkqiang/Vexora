@@ -31,10 +31,17 @@ individual findings also carry their own ATT&CK techniques.
 ## Requirements
 
 - Ruby 2.6+ (the repository currently runs on Ruby 4.x)
-- No gems beyond the Ruby standard library
-- Vexora checked out locally
+- Installed via `gem install Vexora` or checked out locally
 
 ## Launch
+
+When installed as a gem:
+
+```bash
+vexora-mcp
+```
+
+Or from a local checkout:
 
 ```bash
 ruby /absolute/path/to/Vexora/exe/vexora-mcp
@@ -44,6 +51,15 @@ The server reads newline-delimited JSON-RPC from stdin and writes responses to
 stdout. Nothing else is written to stdout: module console output and the run-all
 progress are captured, so the protocol stream stays clean. Server diagnostics
 and scanner warnings go to stderr.
+
+When run from an interactive terminal the server prints a one-line startup
+banner to stderr (stdout stays reserved for JSON-RPC); when launched by a
+client over a pipe it stays silent. From a local checkout, verify it end to end
+with:
+
+```bash
+make mcp-test
+```
 
 Get the absolute path once:
 
@@ -58,37 +74,52 @@ The JSON files in [`clients/`](clients/) are ready to copy. Replace
 
 ### Claude Code
 
+When installed via `gem install Vexora`:
+
+```bash
+# Project scope (default)
+claude mcp add vexora -- vexora-mcp
+
+# User-wide across all projects
+claude mcp add --scope user vexora -- vexora-mcp
+
+# With optional API keys
+claude mcp add --scope user \
+  -e GITHUB_TOKEN=ghp_xxx \
+  -e SHODAN_API_KEY=xxx \
+  vexora -- vexora-mcp
+```
+
+Or from a local checkout:
+
 ```bash
 claude mcp add vexora -- ruby /absolute/path/to/Vexora/exe/vexora-mcp
 ```
 
-Or add to `.mcp.json` / the user config:
+Verify registration:
+
+```bash
+claude mcp list
+```
+
+Or add to `.mcp.json` / `~/.claude.json`:
 
 ```json
 {
   "mcpServers": {
     "vexora": {
-      "command": "ruby",
-      "args": ["/absolute/path/to/Vexora/exe/vexora-mcp"]
+      "command": "vexora-mcp",
+      "env": {}
     }
   }
 }
 ```
 
-### Cursor
-
-Copy [`clients/cursor.json`](clients/cursor.json) to `~/.cursor/mcp.json` or
-`.cursor/mcp.json` in the project.
-
-### Trae
-
-Copy [`clients/trae.json`](clients/trae.json) to the Trae MCP settings file
-(usually `~/.trae/mcp.json` or the project `.trae/mcp.json`).
+For a local checkout in `.mcp.json`, set `"command": "ruby"` and `"args": ["/absolute/path/to/Vexora/exe/vexora-mcp"]`.
 
 ### OpenCode (V2)
 
-Copy [`clients/opencode.json`](clients/opencode.json) into `opencode.json` or
-`opencode.jsonc`. V2 stores servers under `mcp.servers`:
+Copy [`clients/opencode.json`](clients/opencode.json) into `opencode.json` / `opencode.jsonc` in your project root or `~/.config/opencode/opencode.json`. V2 stores servers under `mcp.servers`:
 
 ```json
 {
@@ -97,32 +128,51 @@ Copy [`clients/opencode.json`](clients/opencode.json) into `opencode.json` or
     "servers": {
       "vexora": {
         "type": "local",
-        "command": ["ruby", "/absolute/path/to/Vexora/exe/vexora-mcp"],
+        "command": ["vexora-mcp"],
         "protocol": "legacy",
-        "timeout": { "execution": 600000 }
+        "timeout": { "execution": 600000 },
+        "environment": {}
       }
     }
   }
 }
 ```
 
-`protocol: "legacy"` skips OpenCode's 2026-07-28 discovery probe and speaks the
-classic `initialize` handshake. Tools appear as `vexora_<tool>` (for example
-`vexora_secrets`).
+For a local checkout, set `"command": ["ruby", "/absolute/path/to/Vexora/exe/vexora-mcp"]`.
+`protocol: "legacy"` skips OpenCode's discovery probe and speaks the classic `initialize` handshake. Tools appear as `vexora_<tool>` (for example `vexora_secrets`).
+
+### Claude Desktop
+
+Add to:
+- **macOS:** `~/Library/Application Support/Claude/claude_desktop_config.json`
+- **Linux:** `~/.config/Claude/claude_desktop_config.json`
+- **Windows:** `%APPDATA%\Claude\claude_desktop_config.json`
+
+Template: [`clients/claude_desktop.json`](clients/claude_desktop.json). Use `"command": "vexora-mcp"` (or the full path from `which vexora-mcp` if Claude Desktop does not inherit your shell `PATH`).
+
+### Cursor
+
+Copy [`clients/cursor.json`](clients/cursor.json) to `~/.cursor/mcp.json` (global) or `.cursor/mcp.json` (project).
+
+### Trae
+
+Copy [`clients/trae.json`](clients/trae.json) to `~/.trae/mcp.json` or `.trae/mcp.json`.
 
 ### VS Code / GitHub Copilot
 
 Copy [`clients/vscode.json`](clients/vscode.json) to `.vscode/mcp.json`.
 
-### Claude Desktop, Windsurf, Cline, Roo Code
+### Windsurf, Cline & Roo Code
 
-These clients use the `mcpServers` shape. Copy
-[`clients/claude_desktop.json`](clients/claude_desktop.json) or
-[`clients/windsurf.json`](clients/windsurf.json) into the client's MCP config.
+These clients all use the `mcpServers` JSON shape ([`clients/windsurf.json`](clients/windsurf.json) / [`clients/claude_desktop.json`](clients/claude_desktop.json)):
+
+- **Windsurf:** `~/.codeium/windsurf/mcp_config.json`
+- **Cline:** Cline panel → **MCP Servers** → **Configure MCP Servers**
+- **Roo Code:** Roo Code panel → **MCP Servers** → **Edit Global / Project MCP** (`.roo/mcp.json`)
 
 ### Zed
 
-Copy [`clients/zed.json`](clients/zed.json) into Zed's `settings.json`.
+Copy [`clients/zed.json`](clients/zed.json) into `~/.config/zed/settings.json`.
 
 ## Environment variables
 
@@ -155,8 +205,11 @@ run other modules and can take a long time; scope them with `ONLY` / `SKIP`.
 
 ## Troubleshooting
 
+- **Server seems to hang or prints nothing** — expected: it waits silently for
+  JSON-RPC input on stdin (interactive terminals show a banner on stderr).
+  Run `make mcp-test` to confirm the handshake and tool list work.
 - **Client cannot start the server** — run the launch command manually. It
-  should wait silently for JSON-RPC input, not print a banner.
+  should wait for JSON-RPC input, not print a banner on stdout.
 - **`Unknown command: ruby`** — use an absolute Ruby path in the client config
   (for example `/opt/homebrew/opt/ruby/bin/ruby`).
 - **Tool list is empty** — check the client's MCP logs; the server writes

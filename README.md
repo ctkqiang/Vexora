@@ -1,107 +1,115 @@
 # Vexora
 
-Vexora is a modular reconnaissance console for authorized security testing.
-It bundles 68 passive, active, network and platform-specific modules behind a
-Metasploit-style console with ANSI colouring, JSON output and a run-all logger.
+> **English** | [简体中文](README_ZH.md)
+
+<p align="center">
+  <code>68 Recon Modules</code> · <code>MITRE ATT&amp;CK</code> · <code>MCP Server</code> · <code>RubyGems</code> · Ruby 2.6+ · zero runtime dependencies
+</p>
+
+<p align="center">
+  <a href="https://rubygems.org/gems/Vexora"><img src="https://img.shields.io/gem/v/Vexora?color=red&label=rubygems" alt="RubyGems"></a>
+  <img src="https://img.shields.io/badge/ruby-%3E%3D%202.6-CC342D" alt="Ruby >= 2.6">
+  <img src="https://img.shields.io/badge/modules-68-0A66C2" alt="68 Modules">
+  <img src="https://img.shields.io/badge/MCP-stdio%20JSON--RPC%202.0-8A2BE2" alt="MCP Server">
+  <a href="LICENSE.txt"><img src="https://img.shields.io/badge/license-MIT-blue" alt="License"></a>
+</p>
+
+`Vexora` is a modular reconnaissance console and **Model Context Protocol (MCP)** server for authorized security testing: passive page/script inspection, response-header auditing, active probing, TLS/DNS checks, threat-intelligence enrichment, and platform-specific enumeration — all behind one Metasploit-style CLI and stdio MCP server.
+
+- **Zero runtime dependencies**: built entirely on the Ruby standard library (`Ruby >= 2.6.0`); install with a single `gem install Vexora` and run anywhere Ruby runs.
+- **68 modular scanners across 7 categories**: passive DOM/script/secret harvesting, HTTP security headers, bounded active probing, TLS & DNS analysis, public threat-intel enrichment (crt.sh, Wayback, RDAP, Shodan, Censys, NVD), platform fingerprinting (GitHub, GitLab, WordPress, AWS, Azure, Jenkins, Datadog), and full-run aggregators.
+- **Metasploit-style console & scriptable CLI**: drive modules interactively with `use` / `set` / `run`, chain one-liners with `vexora -x "..."`, or automate engagements from resource scripts with `vexora -r recon.rc`.
+- **Built-in MITRE ATT&CK mapping**: 28 ATT&CK techniques in a single source of truth (`lib/Vexora/mitre.rb`), automatically attached to every module result and individual finding with resolved names and tactics.
+- **Callable by LLMs (`vexora-mcp`)**: ships a dependency-free MCP stdio server exposing **72 tools** (all 68 modules + 4 utility tools with `ToolAnnotations` and `structuredContent`), 3 read-only Resources, and a preset Prompt — plug straight into Claude Code, Claude Desktop, Cursor, Trae, OpenCode, VS Code/Copilot, Windsurf, Cline, Roo Code, or Zed.
+- **Safe & high-signal by design**: credentials and sensitive JWT claims are automatically redacted before output; active probes use non-destructive canaries (`recon-tool-canary.example`); path probing calibrates against soft-404 catch-alls; API-key modules fail loudly rather than silently returning empty results.
+- **Paper trail & clean terminal ergonomics**: `all` streams per-module progress and writes a verbose JSON log to `out/{timestamp}_{target}.log`; ANSI colour is enabled on TTYs and automatically falls back to plain text on pipes or when `NO_COLOR` is set.
+
+> ⚠️ Use only against targets you own or have **explicit written authorization** to assess. Active probing, enumeration, and external queries generate traffic logged by target infrastructure and WAFs.
+
+---
 
 ## Installation
 
-Add this line to your application's Gemfile:
+### RubyGems (recommended)
 
-```ruby
-gem 'Vexora'
+```bash
+gem install Vexora
+vexora --version
 ```
 
-And then execute:
+Installing the gem puts both `vexora` (interactive/scriptable CLI console) and `vexora-mcp` (MCP stdio server) on your `PATH`.
 
-    $ bundle
+### Bundler (`Gemfile`)
 
-Or install it yourself as:
+```ruby
+gem "Vexora"
+```
 
-    $ gem install Vexora
+```bash
+bundle install
+```
 
-## Usage
+Or track the `main` branch directly from GitHub:
 
-Vexora is a small Metasploit-style framework: tools are self-contained
-modules, and you drive them from an interactive console.
+```ruby
+gem "Vexora", github: "ctkqiang/Vexora"
+```
+
+### Build from source
+
+```bash
+git clone https://github.com/ctkqiang/Vexora
+cd Vexora
+make install          # builds pkg/Vexora-<version>.gem and installs locally
+# or manually:
+gem build Vexora.gemspec
+gem install ./Vexora-*.gem
+```
+
+You can also run directly from a local checkout without installing the gem:
 
 ```bash
 ruby -Ilib exe/vexora
+ruby -Ilib exe/vexora-mcp
 ```
 
-```
-vexora ❯ show modules
+### Optional API keys
 
-  Modules (68)
-  ──────────────────────────────────────────────────────────────────────────────
-  all              Run every module and write a verbose log to out/{timestamp}_{target}.log.
-  api_docs         Discover exposed API documentation (Swagger/OpenAPI) and GraphQL endpoints.
-  api_versions     Probe common API version roots (/api/v1, /v2, /rest) for reachable APIs.
-  aws              Find S3 bucket references and test them for public listing; inventory CloudFront.
-  azure            Find Azure blob containers and App Service references; test blobs for public listing.
-  cache_headers    Analyse Cache-Control / Vary / Age headers for cache poisoning and leakage risk.
-  censys           Look up a host on Censys for exposed services and certificates.
-  cert_transparency Query certificate transparency logs for issuers, validity windows and SANs.
-  cloud_buckets    Find references to S3, GCS, Azure and Spaces buckets in the page and its scripts.
-  comments         Surface interesting HTML/JavaScript comments (TODOs, internal hosts, secrets hints).
-  cookies          Inspect Set-Cookie attributes for missing Secure/HttpOnly/SameSite flags.
-  cors             Inspect CORS headers for wildcard, null and reflected-origin misconfigurations.
-  crawler          Crawl a bounded number of same-origin pages and inventory the links found.
-  crossdomain      Fetch crossdomain.xml / clientaccesspolicy.xml and flag wildcard cross-domain grants.
-  csp              Parse the Content-Security-Policy and flag unsafe directives and gaps.
-  datadog          Detect Datadog client-side SDKs, intake endpoints and exposed client tokens.
-  dns_records      Collect DNS records (A, AAAA, MX, NS, TXT, CNAME) and the SPF/DMARC posture.
-  dnssec           Check whether the domain publishes DNSSEC records (DNSKEY / DS).
-  dom_sinks        Map dangerous JavaScript sinks (innerHTML, eval, document.write) as a DOM-XSS surface.
-  dot_git          Detect an exposed /.git/ directory and report the artefacts that leak the repository.
-  endpoints        Harvest API endpoints and internal paths from the page and its scripts.
-  favicon          Fetch the favicon and compute hashes (Shodan-style mmh3, MD5, SHA256) for pivoting.
-  firebase         Detect exposed Firebase configuration and flag it for rules verification.
-  forms            Inventory HTML forms and flag missing CSRF tokens and insecure actions.
-  github           Enumerate a GitHub organization or repository: public repos, workflows and security posture.
-  gitlab           Fingerprint a self-hosted GitLab instance and enumerate its unauthenticated surface.
-  gitlab_api       Probe the GitLab API v4 for endpoints that answer without authentication.
-  gitlab_ci        Detect an exposed .gitlab-ci.yml and summarise the jobs, includes and variables it leaks.
-  graphql_schema   Detect GraphQL endpoints and dump the schema when introspection is enabled.
-  host_header      Send spoofed Host / forwarding headers and detect reflection (host header injection).
-  http_methods     Enumerate allowed HTTP methods (OPTIONS/TRACE/HEAD) and flag dangerous ones.
-  jenkins          Fingerprint Jenkins and probe the API, login, manage and script-console surfaces.
-  jwt              Find JWTs in the page and its scripts, then decode the header and claims.
-  known_vulns      Fingerprint the target, then look up known CVEs for the detected software versions.
-  method_override  Detect servers that honour X-HTTP-Method-Override (method override abuse).
-  mixed_content    Flag insecure http:// resources loaded from an https:// page.
-  mx_provider      Resolve MX records and attribute the domain to a mail provider.
-  open_redirect    Test common redirect parameters for open-redirect behaviour.
-  passive_dns      Look up hostnames for a domain through a passive DNS source.
-  pii              Harvest email addresses and phone numbers exposed in the page and its scripts.
-  postmessage      Inventory postMessage calls and message listeners; flag wildcards and missing origin checks.
-  rdap             Look up domain and IP registration data (registrar, dates, statuses, nameservers).
-  redirects        Follow the redirect chain and flag HTTP hops, external redirects and long chains.
-  report           Run every other module against a target and aggregate the results.
-  robots           Parse robots.txt and sitemap.xml for hidden paths and endpoint hints.
-  secrets          Scan a target page and its same-origin scripts for exposed secrets and credentials.
-  security_headers Check for missing or weak HTTP security headers.
-  security_txt     Parse security.txt for contacts, expiry, policy and canonical metadata.
-  sensitive_paths  Probe for exposed sensitive files and administrative endpoints.
-  shodan           Look up a host on Shodan for open ports, banners and known vulnerabilities.
-  sitemap          Parse sitemap.xml (and nested sitemap indexes) for URLs and sensitive paths.
-  source_maps      Detect exposed JavaScript source maps referenced by the page or its scripts.
-  spa_routes       Extract client-side routes (React Router, Vue Router, Angular) from scripts.
-  sri              Find cross-origin scripts and stylesheets loaded without Subresource Integrity.
-  subdomain_takeover Resolve the CNAME chain and flag dangling records pointing at claimable services.
-  subdomains       Enumerate subdomains from certificate transparency logs (crt.sh).
-  swagger          Locate and parse exposed Swagger/OpenAPI specifications (endpoints, servers, auth).
-  tech_fingerprint Fingerprint the web server, framework, CMS and client libraries.
-  third_parties    Map external domains loaded by the page (supply chain / data flow).
-  tls              Inspect the TLS certificate, protocol and cipher of a host.
-  tls_deep         Enumerate the TLS protocols a host accepts and flag deprecated versions.
-  verbose_errors   Detect verbose error pages, stack traces and debug output.
-  waf_cdn          Detect WAF, CDN and caching layers from headers, cookies and server banners.
-  wayback          Harvest historical URLs from the Wayback Machine CDX API.
-  websocket_endpoints Extract WebSocket (ws://, wss://) endpoints from the page and its scripts.
-  well_known       Probe /.well-known/ URIs (security.txt, OIDC discovery, assetlinks) for metadata.
-  wordpress        Fingerprint WordPress and enumerate REST API, XML-RPC, readme and author surfaces.
-  zone_transfer    Attempt an AXFR against the domain's nameservers to detect an open zone transfer.
+Core passive, active, network, and platform modules require no keys. Optional environment variables unlock rate-limited or credentialed enrichment modules:
+
+| Environment Variable | Module | Purpose |
+| --- | --- | --- |
+| `GITHUB_TOKEN` | `github` | Raises GitHub REST API rate limits (alternative to `set TOKEN`) |
+| `SHODAN_API_KEY` | `shodan` | Queries Shodan host banners, open ports, and CVEs |
+| `CENSYS_API_ID` + `CENSYS_API_SECRET` | `censys` | Queries Censys host services and certificate metadata |
+
+---
+
+## Quick Start
+
+```bash
+vexora                                                          # interactive console
+vexora --version                                                # print version
+vexora -x "show modules"                                        # list all 68 modules
+vexora -x "use secrets; set TARGET https://example.com; run"    # run a single module
+vexora -x "use gitlab; set TARGET https://gitlab.example.com; run"
+vexora -x "use wordpress; set TARGET https://example.com; run"
+vexora -x "use rdap; set TARGET example.com; run"
+vexora -x "use all; set TARGET https://example.com; set SKIP shodan,censys; run"
+vexora -r recon.rc                                              # execute a resource script
+```
+
+---
+
+## Console & CLI
+
+Launching `vexora` opens an interactive Metasploit-style session with syntax-highlighted JSON output:
+
+```text
+╭──────────────────────────────────────────────────────╮
+│ V E X O R A                                          │
+│ reconnaissance console  ·  v0.1.0                    │
+╰──────────────────────────────────────────────────────╯
 
 vexora ❯ use datadog
 ✔ Using datadog
@@ -109,123 +117,153 @@ vexora ❯ use datadog
 vexora (datadog) ❯ show options
 
   Module options (datadog)
-  ──────────────────────────────────────────────────────────────────────────────────────
+  ────────────────────────────────────────────────────────────────────────────────────────
   Name              Current Setting       Required  Description
   TARGET            (unset)               yes       Target URL to scan
   MAX_REDIRECTS     5                     no        Maximum number of redirects to follow
 
 vexora (datadog) ❯ set TARGET https://example.com
 TARGET => https://example.com
+
 vexora (datadog) ❯ run
 ```
 
-The console uses ANSI colour on a TTY and falls back to plain text when the
-output is piped or `NO_COLOR` is set.
+### Console commands
 
-### Module catalogue
+| Command | Description |
+| --- | --- |
+| `show modules` | List all 68 available reconnaissance modules |
+| `use <module>` | Select a module |
+| `show options` | Show options, current settings, and defaults for the selected module |
+| `set <OPTION> <value>` | Set a module option |
+| `unset <OPTION>` | Clear a module option back to unset/default |
+| `run` / `exploit` | Validate required options and run the selected module |
+| `back` | Deselect the current module |
+| `help` / `?` | Show console command help |
+| `exit` / `quit` | Exit the console |
 
-Modules are grouped by how invasive they are. Every module takes `TARGET`; the
-rest are optional.
+### CLI flags
 
-| Group | Modules | What they do |
-| --- | --- | --- |
-| Passive (page + same-origin scripts) | `secrets`, `security_headers`, `cookies`, `tech_fingerprint`, `sri`, `source_maps`, `endpoints`, `firebase`, `cloud_buckets`, `third_parties`, `pii`, `comments`, `verbose_errors`, `mixed_content`, `websocket_endpoints`, `spa_routes`, `forms`, `dom_sinks`, `jwt`, `postmessage` | Fetch the target page (and its same-origin scripts) and analyse the response, markup and JavaScript. |
-| Response headers | `waf_cdn`, `cors`, `csp`, `cache_headers`, `redirects` | Detect WAF/CDN/cache layers and flag weak CORS, CSP, caching and redirect policies from headers. |
-| Active probing | `sensitive_paths`, `api_docs`, `http_methods`, `robots`, `well_known`, `api_versions`, `swagger`, `graphql_schema`, `open_redirect`, `host_header`, `method_override`, `crawler`, `dot_git`, `gitlab`, `gitlab_api`, `gitlab_ci`, `crossdomain`, `security_txt`, `sitemap` | Send a small, bounded set of requests to enumerate sensitive files, API docs, metadata documents and to test redirect/host-header/method-override behaviour. |
-| Network / TLS / DNS | `tls`, `tls_deep`, `dns_records`, `dnssec`, `mx_provider`, `zone_transfer`, `subdomain_takeover` | Connect to the host, enumerate TLS protocols, resolve DNS records, check DNSSEC and mail posture, and test for open zone transfers and dangling CNAMEs. |
-| External enrichment | `subdomains`, `cert_transparency`, `wayback`, `favicon`, `passive_dns`, `shodan`, `censys`, `known_vulns`, `rdap` | Query public data sources (crt.sh, the Wayback Machine, passive DNS, Shodan, Censys, RDAP, the NVD) or compute fingerprints for pivoting. |
-| Platform | `github`, `wordpress`, `aws`, `azure`, `jenkins` | Fingerprint a platform and enumerate its unauthenticated surface: GitHub org/repo metadata, WordPress endpoints, public S3 buckets, Azure blob containers and Jenkins consoles. |
-| Aggregator | `report`, `all` | Run every other module and aggregate the results. `all` additionally writes a verbose per-module log to `out/{timestamp}_{target}.log`. |
+| Flag | Description |
+| --- | --- |
+| `-x, --execute SCRIPT` | Run semicolon-separated console commands and exit |
+| `-r, --resource FILE` | Execute console commands from a `.rc` file and exit |
+| `-v, --version` | Print the installed Vexora version and exit |
+| `-h, --help` | Print CLI usage help and exit |
 
-A few conventions apply throughout:
+### Display behaviour
 
-- **Secrets are redacted.** Values that look like credentials are masked before
-  they reach the output (e.g. `AKIA**************LE`). The `jwt` module decodes a
-  token's header and claims but never stores the signature, and redacts
-  sensitive claims (`sub`, `email`, …).
-- **Firebase keys are reported, not judged.** Firebase API keys are public by
-  design, so the finding points the owner at their Realtime Database / Storage
-  rules instead of asserting a vulnerability.
-- **Soft-404 aware.** `sensitive_paths` first probes a random path so a
-  catch-all 200 response does not turn every path into a false positive.
-- **Fingerprints are pivot-ready.** `favicon` returns the Shodan-compatible
-  `mmh3` hash alongside MD5/SHA256, and `known_vulns` feeds `tech_fingerprint`
-  versions into the NVD to surface CVEs.
-- **Active checks use a canary.** `cors`, `open_redirect` and `host_header` send a
-  `recon-tool-canary.example` value and only report a finding when it is
-  reflected — nothing destructive is sent.
-- **API-key modules fail loudly, not silently.** `shodan` and `censys` require a
-  key (option or `SHODAN_API_KEY` / `CENSYS_API_ID` + `CENSYS_API_SECRET`) and
-  return an explicit error when it is missing.
-- **Run everything with a paper trail.** `all` runs every non-aggregator module,
-  prints progress, and writes a verbose per-module JSON log to
-  `out/{timestamp}_{target}.log` (`OUTPUT_DIR` overrides the directory). `out/`
-  is gitignored. Use `SKIP` / `ONLY` to scope the run.
-- **Colour-aware console.** The prompt, tables and JSON output use ANSI colour
-  on a TTY and fall back to plain text when piped or when `NO_COLOR` is set.
+- **TTY-aware ANSI colour**: prompts, tables, status markers (`✔`, `✖`, `[-]`), and JSON keys/strings/booleans/numbers are syntax-highlighted on an interactive TTY.
+- **Script-friendly plain text**: piping output (`vexora -x "..." | jq .`) or setting `NO_COLOR=1` automatically disables ANSI escape sequences so downstream parsers receive clean JSON.
 
-### GitLab recon
+---
 
-Four modules cover a self-hosted GitLab estate and the repositories it serves:
+## Module Catalogue
 
-- **`gitlab`** fingerprints the instance (GitLab headers, `gon.gitlab_url`,
-  `/users/sign_in`) and reports version disclosure, open self-service sign-up and
-  a publicly reachable health endpoint. The version it finds can be fed to
-  `known_vulns`.
-- **`gitlab_api`** probes `/api/v4/` for endpoints that answer without a token
-  (`/version`, `/metadata`, `/projects`, `/users`, `/groups`, `/user`) and reports
-  public projects and user enumeration.
-- **`gitlab_ci`** fetches an exposed `.gitlab-ci.yml` and summarises the jobs,
-  stages, `include:` targets, deploy jobs and referenced `$VARIABLES`.
-- **`dot_git`** detects an exposed `/.git/` directory (a full source-code leak),
-  reports which artefacts are readable, and lists remote URLs with any embedded
-  credentials redacted.
+Vexora ships **68 modules** grouped by invasiveness. Every module accepts `TARGET`; additional options are optional and documented via `show options`.
 
-```bash
-ruby -Ilib exe/vexora -x "use gitlab; set TARGET https://gitlab.example.com; run"
-```
+| Group | Count | Modules | What they do |
+| --- | :---: | --- | --- |
+| **Passive (page & scripts)** | 20 | `secrets`, `security_headers`, `cookies`, `tech_fingerprint`, `sri`, `source_maps`, `endpoints`, `firebase`, `cloud_buckets`, `third_parties`, `pii`, `comments`, `verbose_errors`, `mixed_content`, `websocket_endpoints`, `spa_routes`, `forms`, `dom_sinks`, `jwt`, `postmessage` | Fetch the target page and its same-origin scripts, then analyse response markup, headers, and client-side JavaScript. |
+| **Response headers** | 5 | `waf_cdn`, `cors`, `csp`, `cache_headers`, `redirects` | Fingerprint WAF/CDN/cache layers and flag weak CORS, CSP, caching, and redirect policies. |
+| **Active probing** | 19 | `sensitive_paths`, `api_docs`, `http_methods`, `robots`, `well_known`, `api_versions`, `swagger`, `graphql_schema`, `open_redirect`, `host_header`, `method_override`, `crawler`, `dot_git`, `gitlab`, `gitlab_api`, `gitlab_ci`, `crossdomain`, `security_txt`, `sitemap` | Send a small, bounded set of HTTP requests to discover sensitive files, API schemas, metadata documents, and header/redirect/method-override behaviours. |
+| **Network / TLS / DNS** | 7 | `tls`, `tls_deep`, `dns_records`, `dnssec`, `mx_provider`, `zone_transfer`, `subdomain_takeover` | Inspect TLS certificates and deprecated protocols, resolve DNS records, evaluate SPF/DMARC/DNSSEC/MX posture, test AXFR zone transfers, and flag dangling CNAMEs. |
+| **External enrichment** | 9 | `subdomains`, `cert_transparency`, `wayback`, `favicon`, `passive_dns`, `shodan`, `censys`, `known_vulns`, `rdap` | Query public data sources (crt.sh, Wayback Machine, passive DNS, Shodan, Censys, RDAP, NVD) or compute pivot hashes (`mmh3` / MD5 / SHA256). |
+| **Platform** | 6 | `datadog`, `github`, `wordpress`, `aws`, `azure`, `jenkins` | Fingerprint target platforms and enumerate their unauthenticated surface: Datadog SDKs/tokens, GitHub org/repo metadata, WordPress endpoints, public S3/Azure buckets, and Jenkins consoles. |
+| **Aggregator** | 2 | `report`, `all` | Run every non-aggregator module against a target and aggregate findings. `all` also streams progress and writes a verbose log to `out/{timestamp}_{target}.log`. |
 
-Credential ownership still matters: a `glpat-` token surfaced by `secrets` only
-becomes actionable once it can be tied to a person, which is an analysis step
-rather than something a recon module can settle.
+<details>
+<summary><strong>Full 68-module reference (click to expand)</strong></summary>
 
-### Platform modules
+| Module | Description |
+| --- | --- |
+| `all` | Run every module and write a verbose log to `out/{timestamp}_{target}.log`. |
+| `api_docs` | Discover exposed API documentation (Swagger/OpenAPI) and GraphQL endpoints. |
+| `api_versions` | Probe common API version roots (`/api/v1`, `/v2`, `/rest`) for reachable APIs. |
+| `aws` | Find S3 bucket references and test them for public listing; inventory CloudFront. |
+| `azure` | Find Azure blob containers and App Service references; test blobs for public listing. |
+| `cache_headers` | Analyse `Cache-Control` / `Vary` / `Age` headers for cache poisoning and leakage risk. |
+| `censys` | Look up a host on Censys for exposed services and certificates. |
+| `cert_transparency` | Query certificate transparency logs for issuers, validity windows, and SANs. |
+| `cloud_buckets` | Find references to S3, GCS, Azure, and Spaces buckets in the page and its scripts. |
+| `comments` | Surface interesting HTML/JavaScript comments (TODOs, internal hosts, secret hints). |
+| `cookies` | Inspect `Set-Cookie` attributes for missing `Secure` / `HttpOnly` / `SameSite` flags. |
+| `cors` | Inspect CORS headers for wildcard, null, and reflected-origin misconfigurations. |
+| `crawler` | Crawl a bounded number of same-origin pages and inventory discovered links. |
+| `crossdomain` | Fetch `crossdomain.xml` / `clientaccesspolicy.xml` and flag wildcard cross-domain grants. |
+| `csp` | Parse `Content-Security-Policy` and flag unsafe directives and gaps. |
+| `datadog` | Detect Datadog client-side SDKs, intake endpoints, and exposed client tokens. |
+| `dns_records` | Collect DNS records (`A`, `AAAA`, `MX`, `NS`, `TXT`, `CNAME`) and SPF/DMARC posture. |
+| `dnssec` | Check whether the domain publishes DNSSEC records (`DNSKEY` / `DS`). |
+| `dom_sinks` | Map dangerous JavaScript sinks (`innerHTML`, `eval`, `document.write`) as a DOM-XSS surface. |
+| `dot_git` | Detect an exposed `/.git/` directory and report artefacts that leak the repository. |
+| `endpoints` | Harvest API endpoints and internal paths from the page and its scripts. |
+| `favicon` | Fetch the favicon and compute hashes (Shodan-style `mmh3`, MD5, SHA256) for pivoting. |
+| `firebase` | Detect exposed Firebase configuration and flag it for rules verification. |
+| `forms` | Inventory HTML forms and flag missing CSRF tokens and insecure actions. |
+| `github` | Enumerate a GitHub organization or repository: public repos, workflows, and security posture. |
+| `gitlab` | Fingerprint a self-hosted GitLab instance and enumerate its unauthenticated surface. |
+| `gitlab_api` | Probe GitLab API v4 for endpoints that answer without authentication. |
+| `gitlab_ci` | Detect an exposed `.gitlab-ci.yml` and summarise leaked jobs, includes, and variables. |
+| `graphql_schema` | Detect GraphQL endpoints and dump the schema when introspection is enabled. |
+| `host_header` | Send spoofed `Host` / forwarding headers and detect reflection (host header injection). |
+| `http_methods` | Enumerate allowed HTTP methods (`OPTIONS` / `TRACE` / `HEAD`) and flag dangerous ones. |
+| `jenkins` | Fingerprint Jenkins and probe the API, login, manage, and script-console surfaces. |
+| `jwt` | Find JWTs in the page and its scripts, then decode header and claims. |
+| `known_vulns` | Fingerprint the target, then look up known CVEs for detected software versions via NVD. |
+| `method_override` | Detect servers that honour `X-HTTP-Method-Override` (method override abuse). |
+| `mixed_content` | Flag insecure `http://` resources loaded from an `https://` page. |
+| `mx_provider` | Resolve `MX` records and attribute the domain to a mail provider. |
+| `open_redirect` | Test common redirect parameters for open-redirect behaviour. |
+| `passive_dns` | Look up hostnames for a domain through a passive DNS source. |
+| `pii` | Harvest email addresses and phone numbers exposed in the page and its scripts. |
+| `postmessage` | Inventory `postMessage` calls and `message` listeners; flag wildcards and missing origin checks. |
+| `rdap` | Look up domain and IP registration data (registrar, dates, statuses, nameservers). |
+| `redirects` | Follow the redirect chain and flag HTTP hops, external redirects, and long chains. |
+| `report` | Run every other module against a target and aggregate the results. |
+| `robots` | Parse `robots.txt` and `sitemap.xml` for hidden paths and endpoint hints. |
+| `secrets` | Scan a target page and its same-origin scripts for exposed secrets and credentials. |
+| `security_headers` | Check for missing or weak HTTP security headers. |
+| `security_txt` | Parse RFC 9116 `security.txt` for contacts, expiry, policy, and canonical metadata. |
+| `sensitive_paths` | Probe for exposed sensitive files and administrative endpoints. |
+| `shodan` | Look up a host on Shodan for open ports, banners, and known vulnerabilities. |
+| `sitemap` | Parse `sitemap.xml` (and nested sitemap indexes) for URLs and sensitive paths. |
+| `source_maps` | Detect exposed JavaScript source maps referenced by the page or its scripts. |
+| `spa_routes` | Extract client-side routes (React Router, Vue Router, Angular) from scripts. |
+| `sri` | Find cross-origin scripts and stylesheets loaded without Subresource Integrity. |
+| `subdomain_takeover` | Resolve the CNAME chain and flag dangling records pointing at claimable services. |
+| `subdomains` | Enumerate subdomains from certificate transparency logs (`crt.sh`). |
+| `swagger` | Locate and parse exposed Swagger/OpenAPI specifications (endpoints, servers, auth). |
+| `tech_fingerprint` | Fingerprint the web server, framework, CMS, and client libraries. |
+| `third_parties` | Map external domains loaded by the page (supply chain / data flow). |
+| `tls` | Inspect the TLS certificate, protocol, and cipher of a host. |
+| `tls_deep` | Enumerate TLS protocols accepted by a host and flag deprecated versions. |
+| `verbose_errors` | Detect verbose error pages, stack traces, and debug output. |
+| `waf_cdn` | Detect WAF, CDN, and caching layers from headers, cookies, and server banners. |
+| `wayback` | Harvest historical URLs from the Wayback Machine CDX API. |
+| `websocket_endpoints` | Extract WebSocket (`ws://`, `wss://`) endpoints from the page and its scripts. |
+| `well_known` | Probe `/.well-known/` URIs (`security.txt`, OIDC discovery, `assetlinks.json`) for metadata. |
+| `wordpress` | Fingerprint WordPress and enumerate REST API, XML-RPC, readme, and author surfaces. |
+| `zone_transfer` | Attempt an AXFR against the domain's nameservers to detect an open zone transfer. |
 
-- **`github`** accepts an organization, repository or GitHub URL. It queries the
-  public API for repositories, workflows and security posture; `TOKEN` (or
-  `GITHUB_TOKEN`) raises the rate limit.
-- **`wordpress`** fingerprints the CMS and probes `/wp-json/`,
-  `/wp-json/wp/v2/users`, `/xmlrpc.php`, `/readme.html`, `/wp-login.php` and
-  `/?author=1`. It reports the version, themes, plugins, users and exposure
-  findings.
-- **`aws`** collects S3 bucket references from the page and its scripts, probes
-  each bucket for public listing (including region redirects) and inventories
-  CloudFront domains.
-- **`azure`** collects Azure blob container, App Service and tenant references
-  from the page, then probes blob containers for public listing.
-- **`jenkins`** fingerprints Jenkins from `X-Jenkins` / `X-Instance-Identity`
-  headers and probes `/api/json`, `/login`, `/manage` and `/script` for
-  unauthenticated API, management and script-console access.
+</details>
 
-```bash
-ruby -Ilib exe/vexora -x "use wordpress; set TARGET https://example.com; run"
-```
+---
 
-### Secrets module
+## How It Works
 
-`secrets` fetches the target page, follows same-origin `<script src="...">`
-references, and matches a curated set of secret signatures (AWS, Google,
-GitHub, GitLab, Slack, Stripe, Datadog, JWTs, private key blocks, embedded URL
-credentials and generic hardcoded assignments). Matched values are **redacted**
-in the output.
+### Design conventions & guardrails
 
-```bash
-ruby -Ilib exe/vexora -x "use secrets; set TARGET https://example.com; run"
-```
+- **Automatic secret redaction**: credential-shaped values are masked before reaching output (e.g. `AKIA**************LE`). `jwt` decodes headers and claims while discarding signatures and redacting sensitive claims (`sub`, `email`, etc.). `dot_git` redacts credentials embedded in remote URLs.
+- **Soft-404 calibration**: `sensitive_paths` first probes a random non-existent path so catch-all HTTP `200` responses do not flood results with false positives.
+- **Non-destructive canaries**: `cors`, `open_redirect`, and `host_header` inject a harmless `recon-tool-canary.example` marker and report a finding only when the canary is reflected or honoured.
+- **Non-judgmental Firebase reporting**: Firebase client API keys are public by design, so `firebase` surfaces the configuration and directs the owner to verify Realtime Database / Firestore / Storage security rules rather than claiming an automatic vulnerability.
+- **Pivot-ready fingerprints**: `favicon` outputs Shodan-compatible `mmh3` hashes alongside MD5 and SHA256; `known_vulns` feeds `tech_fingerprint` versions into the NVD to surface matching CVEs.
+- **Fail-loudly API key checks**: `shodan` and `censys` require explicit credentials (module option or environment variable) and return a clear error when missing instead of failing silently.
 
-Each finding reports its `type`, `category`, `confidence`, the `mitre`
-techniques it maps to, the redacted `value`, and the source URL/line where it
-was seen:
+### Secrets & structured JSON output
+
+`secrets` fetches the target page, follows same-origin `<script src="...">` references (configurable via `SCAN_SCRIPTS` and `MAX_SCRIPTS`), and matches curated signatures for AWS, Google, GitHub, GitLab, Slack, Stripe, Square, Datadog, SendGrid, Mailgun, Mailchimp, Twilio, JWTs, private key blocks, basic-auth URLs, and generic secret assignments.
 
 ```json
 {
@@ -247,265 +285,488 @@ was seen:
 }
 ```
 
-Set `SCAN_SCRIPTS false` to scan only the target page, and `MAX_SCRIPTS` to cap
-how many same-origin scripts are fetched.
+### GitLab recon suite
 
-### Discovery and client-side modules
+Four modules focus on self-hosted GitLab instances and exposed repositories:
 
-Five modules extend the catalogue with registration data, crawler metadata and
-client-side messaging checks:
+- **`gitlab`**: fingerprints the instance (headers, `gon.gitlab_url`, `/users/sign_in`) and flags version disclosure, open self-service sign-up, and public health endpoints.
+- **`gitlab_api`**: probes `/api/v4/` (`/version`, `/metadata`, `/projects`, `/users`, `/groups`, `/user`) for unauthenticated disclosure and user enumeration.
+- **`gitlab_ci`**: fetches exposed `.gitlab-ci.yml` files and summarises jobs, stages, `include:` targets, deploy jobs, and referenced `$VARIABLES`.
+- **`dot_git`**: detects exposed `/.git/` directories, reports readable artefacts (`HEAD`, `config`, `index`, etc.), and lists remote URLs with embedded credentials redacted.
 
-- **`rdap`** resolves a domain or IP through `rdap.org` and reports the
-  registrar, lifecycle events, statuses and nameservers. Expired, expiring and
-  on-hold domains are flagged.
-- **`sitemap`** follows `Sitemap:` declarations in `robots.txt`, walks sitemap
-  indexes (bounded by `MAX_SITEMAPS`) and collects URLs (bounded by `MAX_URLS`).
-  Administrative and API-looking paths are reported as findings.
-- **`security_txt`** parses RFC 9116 `security.txt` (well-known path first,
-  legacy root fallback). It flags missing `Contact`/`Expires`, expired or
-  malformed expiry values, plain-HTTP retrieval and canonical-host mismatches.
-- **`crossdomain`** fetches the legacy Flash `crossdomain.xml` and Silverlight
-  `clientaccesspolicy.xml` policies and flags wildcard (`*`) grants and
-  `secure="false"` policies.
-- **`postmessage`** inventories `message` event listeners and `postMessage`
-  calls in the page and its same-origin scripts. Listeners without an
-  `event.origin` check and calls using a wildcard target origin are reported.
+### Platform modules
+
+- **`datadog`**: detects RUM/Logs SDKs, Session Replay, intake endpoints, APM headers, and exposed client tokens (`pub...`).
+- **`github`**: accepts an org, repo, or URL and audits public repositories, workflows, and security posture (`GITHUB_TOKEN` raises rate limits).
+- **`wordpress`**: probes `/wp-json/`, `/wp-json/wp/v2/users`, `/xmlrpc.php`, `/readme.html`, `/wp-login.php`, and `/?author=1` to report version, themes, plugins, users, and exposure findings.
+- **`aws`** / **`azure`**: harvest S3 bucket / CloudFront and Azure Blob / App Service / tenant references from pages and scripts, then test buckets/containers for public listing.
+- **`jenkins`**: fingerprints `X-Jenkins` / `X-Instance-Identity` headers and checks `/api/json`, `/login`, `/manage`, and `/script` for unauthenticated access.
+
+### Discovery & client-side modules
+
+- **`rdap`**: resolves domain or IP registration metadata via `rdap.org` and flags expired, expiring-soon, on-hold, or pending-delete domains.
+- **`sitemap`**: follows `Sitemap:` directives in `robots.txt`, walks nested sitemap indexes (`MAX_SITEMAPS`, `MAX_URLS`), and flags administrative/API paths.
+- **`security_txt`**: validates RFC 9116 `security.txt` (well-known first, root fallback) for missing `Contact`/`Expires`, malformed or expired dates, plain HTTP, and canonical host mismatches.
+- **`crossdomain`**: checks legacy Flash `crossdomain.xml` and Silverlight `clientaccesspolicy.xml` for wildcard (`*`) grants and `secure="false"`.
+- **`postmessage`**: audits `message` listeners without `event.origin` checks and `postMessage` calls using wildcard target origins.
+
+### Run-everything aggregator (`all`)
+
+`all` runs every non-aggregator module in alphabetical order, prints live per-module status, and writes a complete per-module JSON audit log to `out/{timestamp}_{target}.log` (`out/` is gitignored):
 
 ```bash
-ruby -Ilib exe/vexora -x "use rdap; set TARGET example.com; run"
+vexora -x "use all; set TARGET https://example.com; set SKIP shodan,censys; run"
+# log written to out/20261210T213000Z_example.com.log
 ```
 
-### MITRE ATT&CK mapping
+| Option | Default | Description |
+| --- | --- | --- |
+| `TARGET` | *(required)* | Target URL or host |
+| `SKIP` | `""` | Comma-separated modules to exclude (e.g. `shodan,censys`) |
+| `ONLY` | `""` | Comma-separated allowlist to run a focused subset (e.g. `secrets,wordpress`) |
+| `OUTPUT_DIR` | `out` | Directory where verbose `.log` files are written |
 
-Every signature maps to one or more ATT&CK techniques, resolved to a name and
-tactic in the output. Every module also carries a module-level `mitre` field,
-even when it has no findings; `Vexora::Mitre::MODULE_TECHNIQUES` is the
-complete source of truth. All modules share a single reference table
-(`lib/Vexora/mitre.rb`):
+---
+
+## MITRE ATT&CK Mapping
+
+Every module and finding signature maps to **MITRE ATT&CK** techniques resolved to ID, name, and tactic from a single table ([`lib/Vexora/mitre.rb`](lib/Vexora/mitre.rb)). Even when a module produces zero findings, `Vexora::Mitre.attach` stamps a module-level `mitre` array onto its output so reports stay consistent.
+
+<details>
+<summary><strong>Module &amp; signature mapping table (click to expand)</strong></summary>
 
 | Module | Signature | Techniques |
 | --- | --- | --- |
-| secrets | `aws_access_key_id`, `aws_secret_access_key` | T1552.001, T1078.004 |
-| secrets | `google_api_key` | T1528, T1078.004 |
-| secrets | `google_oauth_client_id` | T1528, T1592.002 |
-| secrets | `github_token`, `github_fine_grained_token`, `gitlab_token` | T1528, T1078 |
-| secrets | `slack_token`, `stripe_key`, `square_access_token`, `datadog_app_key` | T1528, T1078 |
-| secrets | `slack_webhook`, `sendgrid_api_key`, `mailgun_api_key`, `mailchimp_api_key`, `twilio_api_key`, `json_web_token` | T1528 |
-| secrets | `datadog_client_token` | T1528, T1592.002 |
-| secrets | `private_key_block` | T1552.004 |
-| secrets | `basic_auth_url`, `generic_secret_assignment` | T1552.001 |
-| datadog | `rum_sdk`, `logs_sdk`, `session_replay`, `intake_endpoints`, `apm_headers` | T1592.002 |
-| datadog | `credentials` | T1528, T1592.002 |
-| security_headers, tech_fingerprint, verbose_errors, third_parties, comments, tls | header / markup / banner findings | T1592.002 |
-| waf_cdn | WAF / CDN / cache findings | T1592.002, T1596.004 |
-| cookies | `insecure_cookie` | T1539 |
-| sri | `missing_sri` | T1195.002 |
-| source_maps | `exposed_source_map` | T1592.002, T1213 |
-| endpoints | `endpoint` | T1596 |
-| firebase | `firebase_config` | T1078.004, T1530 |
-| cloud_buckets | bucket references | T1530 |
-| pii | email / phone findings | T1589.002 |
-| sensitive_paths | exposed file / endpoint | T1595.002, T1595.003, T1552.001 |
-| api_docs | `swagger_spec`, `openapi_spec`, `api_docs`, `graphql`, `graphql_ui` | T1596, T1213 |
-| http_methods | `options_allow`, `trace_enabled` | T1595.002 |
-| subdomains | certificate transparency names | T1596.001 |
-| wayback | historical URLs | T1593, T1596 |
-| dns_records | DNS records / SPF / DMARC | T1590.002 |
-| favicon | favicon fingerprint | T1596 |
-| cors, csp, cache_headers, mixed_content, forms, dom_sinks | CORS / CSP / cache / mixed-content / form / DOM-sink findings | T1592.002 |
-| redirects | `http_hop`, `external_redirect`, `long_redirect_chain` | T1592.002 |
-| websocket_endpoints, spa_routes, robots, well_known, api_versions | endpoint / route / metadata discovery | T1596 |
-| jwt | `json_web_token` | T1528, T1552.001 |
-| swagger, graphql_schema | `swagger_spec`, `graphql_endpoint` | T1596, T1213 |
-| open_redirect, host_header, method_override, crawler, tls_deep | active-probe findings | T1595.002 |
-| subdomain_takeover | `dangling_cname` | T1584.001 |
-| zone_transfer | `open_zone_transfer` | T1590.002 |
-| dnssec, mx_provider | DNS / mail posture | T1590.002 |
-| cert_transparency | certificate transparency names | T1596.003 |
-| passive_dns | passive DNS hostnames | T1596.001 |
-| shodan, censys | host intelligence | T1596, T1596.005, T1590.005 |
-| known_vulns | `known_cve` | T1595.002 |
-| dot_git | `git_directory_exposed`, `git_config_exposed`, `git_index_exposed` | T1552.001, T1213 |
-| gitlab | `gitlab_detected`, `gitlab_version`, `gitlab_open_registration` | T1592.002, T1596 |
-| gitlab_api | `gitlab_api_unauthenticated`, `gitlab_user_disclosure`, `gitlab_version_disclosure` | T1596, T1213 |
-| gitlab_ci | `gitlab_ci_exposed` | T1552.001, T1213 |
-| crossdomain | `flash_crossdomain_wildcard`, `silverlight_client_access_wildcard`, `crossdomain_insecure_transport` | T1595.002 |
-| security_txt | `security_txt_*` findings | T1596 |
-| sitemap | `interesting_sitemap_url` | T1596 |
-| rdap | `domain_expired`, `domain_expiring_soon`, `domain_on_hold`, `domain_pending_delete` | T1596, T1596.002 |
-| postmessage | `message_listener_without_origin_check`, `postmessage_wildcard_target` | T1592.002 |
-| wordpress | `wordpress_detected`, `wordpress_version`, `wordpress_readme_exposed`, `wordpress_xmlrpc_enabled`, `wordpress_rest_user_enumeration`, `wordpress_author_enumeration` | T1592.002, T1596 |
-| github | repository, workflow and security-posture findings | T1593.003, T1596 |
-| aws | `s3_bucket_public_listing` | T1530, T1596 |
-| azure | `azure_blob_public_listing` | T1530, T1596 |
-| jenkins | `jenkins_detected`, `jenkins_version_disclosed`, `jenkins_unauthenticated_api`, `jenkins_manage_exposed`, `jenkins_script_console_exposed` | T1592.002, T1596 |
-| all, report | aggregate runs (union of every module mapping) | all techniques |
+| `secrets` | `aws_access_key_id`, `aws_secret_access_key` | T1552.001, T1078.004 |
+| `secrets` | `google_api_key` | T1528, T1078.004 |
+| `secrets` | `google_oauth_client_id` | T1528, T1592.002 |
+| `secrets` | `github_token`, `github_fine_grained_token`, `gitlab_token` | T1528, T1078 |
+| `secrets` | `slack_token`, `stripe_key`, `square_access_token`, `datadog_app_key` | T1528, T1078 |
+| `secrets` | `slack_webhook`, `sendgrid_api_key`, `mailgun_api_key`, `mailchimp_api_key`, `twilio_api_key`, `json_web_token` | T1528 |
+| `secrets` | `datadog_client_token` | T1528, T1592.002 |
+| `secrets` | `private_key_block` | T1552.004 |
+| `secrets` | `basic_auth_url`, `generic_secret_assignment` | T1552.001 |
+| `datadog` | `rum_sdk`, `logs_sdk`, `session_replay`, `intake_endpoints`, `apm_headers` | T1592.002 |
+| `datadog` | `credentials` | T1528, T1592.002 |
+| `security_headers`, `tech_fingerprint`, `verbose_errors`, `third_parties`, `comments`, `tls` | header / markup / banner findings | T1592.002 |
+| `waf_cdn` | WAF / CDN / cache findings | T1592.002, T1596.004 |
+| `cookies` | `insecure_cookie` | T1539 |
+| `sri` | `missing_sri` | T1195.002 |
+| `source_maps` | `exposed_source_map` | T1592.002, T1213 |
+| `endpoints` | `endpoint` | T1596 |
+| `firebase` | `firebase_config` | T1078.004, T1530 |
+| `cloud_buckets` | bucket references | T1530 |
+| `pii` | email / phone findings | T1589.002 |
+| `sensitive_paths` | exposed file / endpoint | T1595.002, T1595.003, T1552.001 |
+| `api_docs` | `swagger_spec`, `openapi_spec`, `api_docs`, `graphql`, `graphql_ui` | T1596, T1213 |
+| `http_methods` | `options_allow`, `trace_enabled` | T1595.002 |
+| `subdomains` | certificate transparency names | T1596.001 |
+| `wayback` | historical URLs | T1593, T1596 |
+| `dns_records` | DNS records / SPF / DMARC | T1590.002 |
+| `favicon` | favicon fingerprint | T1596 |
+| `cors`, `csp`, `cache_headers`, `mixed_content`, `forms`, `dom_sinks` | CORS / CSP / cache / mixed-content / form / DOM-sink findings | T1592.002 |
+| `redirects` | `http_hop`, `external_redirect`, `long_redirect_chain` | T1592.002 |
+| `websocket_endpoints`, `spa_routes`, `robots`, `well_known`, `api_versions` | endpoint / route / metadata discovery | T1596 |
+| `jwt` | `json_web_token` | T1528, T1552.001 |
+| `swagger`, `graphql_schema` | `swagger_spec`, `graphql_endpoint` | T1596, T1213 |
+| `open_redirect`, `host_header`, `method_override`, `crawler`, `tls_deep` | active-probe findings | T1595.002 |
+| `subdomain_takeover` | `dangling_cname` | T1584.001 |
+| `zone_transfer` | `open_zone_transfer` | T1590.002 |
+| `dnssec`, `mx_provider` | DNS / mail posture | T1590.002 |
+| `cert_transparency` | certificate transparency names | T1596.003 |
+| `passive_dns` | passive DNS hostnames | T1596.001 |
+| `shodan`, `censys` | host intelligence | T1596, T1596.005, T1590.005 |
+| `known_vulns` | `known_cve` | T1595.002 |
+| `dot_git` | `git_directory_exposed`, `git_config_exposed`, `git_index_exposed` | T1552.001, T1213 |
+| `gitlab` | `gitlab_detected`, `gitlab_version`, `gitlab_open_registration` | T1592.002, T1596 |
+| `gitlab_api` | `gitlab_api_unauthenticated`, `gitlab_user_disclosure`, `gitlab_version_disclosure` | T1596, T1213 |
+| `gitlab_ci` | `gitlab_ci_exposed` | T1552.001, T1213 |
+| `crossdomain` | `flash_crossdomain_wildcard`, `silverlight_client_access_wildcard`, `crossdomain_insecure_transport` | T1595.002 |
+| `security_txt` | `security_txt_*` findings | T1596 |
+| `sitemap` | `interesting_sitemap_url` | T1596 |
+| `rdap` | `domain_expired`, `domain_expiring_soon`, `domain_on_hold`, `domain_pending_delete` | T1596, T1596.002 |
+| `postmessage` | `message_listener_without_origin_check`, `postmessage_wildcard_target` | T1592.002 |
+| `wordpress` | `wordpress_detected`, `wordpress_version`, `wordpress_readme_exposed`, `wordpress_xmlrpc_enabled`, `wordpress_rest_user_enumeration`, `wordpress_author_enumeration` | T1592.002, T1596 |
+| `github` | repository, workflow, and security-posture findings | T1593.003, T1596 |
+| `aws` | `s3_bucket_public_listing` | T1530, T1596 |
+| `azure` | `azure_blob_public_listing` | T1530, T1596 |
+| `jenkins` | `jenkins_detected`, `jenkins_version_disclosed`, `jenkins_unauthenticated_api`, `jenkins_manage_exposed`, `jenkins_script_console_exposed` | T1592.002, T1596 |
+| `all`, `report` | aggregate runs (union of every module mapping) | all techniques |
 
-#### Technique → module index
+</details>
 
-This is the complete reverse index used to build each module's `mitre` field:
+<details>
+<summary><strong>Reverse index: Technique → Modules (click to expand)</strong></summary>
 
 | Technique | Modules |
 | --- | --- |
-| T1078 Valid Accounts | secrets |
-| T1078.004 Valid Accounts: Cloud Accounts | firebase, secrets |
-| T1195.002 Compromise Software Supply Chain | sri |
-| T1213 Data from Information Repositories | api_docs, dot_git, gitlab_api, gitlab_ci, graphql_schema, source_maps, swagger |
-| T1528 Steal Application Access Token | datadog, jwt, secrets |
-| T1530 Data from Cloud Storage | aws, azure, cloud_buckets, firebase |
-| T1539 Steal Web Session Cookie | cookies |
-| T1552.001 Unsecured Credentials: Credentials In Files | dot_git, gitlab_ci, jwt, secrets, sensitive_paths |
-| T1552.004 Unsecured Credentials: Private Keys | secrets |
-| T1584.001 Compromise Infrastructure: Domains | subdomain_takeover |
-| T1589.002 Gather Victim Identity Information: Email Addresses | pii |
-| T1590.002 Gather Victim Network Information: DNS | dns_records, dnssec, mx_provider, zone_transfer |
-| T1590.005 Gather Victim Network Information: IP Addresses | censys, shodan |
-| T1592.002 Gather Victim Host Information: Software | cache_headers, comments, cors, csp, datadog, dom_sinks, forms, gitlab, jenkins, mixed_content, postmessage, redirects, secrets, security_headers, source_maps, tech_fingerprint, third_parties, tls, verbose_errors, waf_cdn, wordpress |
-| T1593 Search Open Websites/Domains | wayback |
-| T1593.003 Search Open Websites/Domains: Code Repositories | github |
-| T1595.002 Active Scanning: Vulnerability Scanning | crawler, crossdomain, host_header, http_methods, known_vulns, method_override, open_redirect, sensitive_paths, tls_deep |
-| T1595.003 Active Scanning: Wordlist Scanning | sensitive_paths |
-| T1596 Search Open Technical Databases | api_docs, api_versions, aws, azure, censys, endpoints, favicon, github, gitlab, gitlab_api, graphql_schema, jenkins, rdap, robots, security_txt, shodan, sitemap, spa_routes, swagger, wayback, websocket_endpoints, well_known, wordpress |
-| T1596.001 Search Open Technical Databases: DNS/Passive DNS | passive_dns, subdomains |
-| T1596.002 Search Open Technical Databases: WHOIS | rdap |
-| T1596.003 Search Open Technical Databases: Digital Certificates | cert_transparency |
-| T1596.004 Search Open Technical Databases: CDNs | waf_cdn |
-| T1596.005 Search Open Technical Databases: Scan Databases | censys, shodan |
+| `T1078` Valid Accounts | `secrets` |
+| `T1078.004` Valid Accounts: Cloud Accounts | `firebase`, `secrets` |
+| `T1195.002` Compromise Software Supply Chain | `sri` |
+| `T1213` Data from Information Repositories | `api_docs`, `dot_git`, `gitlab_api`, `gitlab_ci`, `graphql_schema`, `source_maps`, `swagger` |
+| `T1528` Steal Application Access Token | `datadog`, `jwt`, `secrets` |
+| `T1530` Data from Cloud Storage | `aws`, `azure`, `cloud_buckets`, `firebase` |
+| `T1539` Steal Web Session Cookie | `cookies` |
+| `T1552.001` Unsecured Credentials: Credentials In Files | `dot_git`, `gitlab_ci`, `jwt`, `secrets`, `sensitive_paths` |
+| `T1552.004` Unsecured Credentials: Private Keys | `secrets` |
+| `T1584.001` Compromise Infrastructure: Domains | `subdomain_takeover` |
+| `T1589.002` Gather Victim Identity Information: Email Addresses | `pii` |
+| `T1590.002` Gather Victim Network Information: DNS | `dns_records`, `dnssec`, `mx_provider`, `zone_transfer` |
+| `T1590.005` Gather Victim Network Information: IP Addresses | `censys`, `shodan` |
+| `T1592.002` Gather Victim Host Information: Software | `cache_headers`, `comments`, `cors`, `csp`, `datadog`, `dom_sinks`, `forms`, `gitlab`, `jenkins`, `mixed_content`, `postmessage`, `redirects`, `secrets`, `security_headers`, `source_maps`, `tech_fingerprint`, `third_parties`, `tls`, `verbose_errors`, `waf_cdn`, `wordpress` |
+| `T1593` Search Open Websites/Domains | `wayback` |
+| `T1593.003` Search Open Websites/Domains: Code Repositories | `github` |
+| `T1595.002` Active Scanning: Vulnerability Scanning | `crawler`, `crossdomain`, `host_header`, `http_methods`, `known_vulns`, `method_override`, `open_redirect`, `sensitive_paths`, `tls_deep` |
+| `T1595.003` Active Scanning: Wordlist Scanning | `sensitive_paths` |
+| `T1596` Search Open Technical Databases | `api_docs`, `api_versions`, `aws`, `azure`, `censys`, `endpoints`, `favicon`, `github`, `gitlab`, `gitlab_api`, `graphql_schema`, `jenkins`, `rdap`, `robots`, `security_txt`, `shodan`, `sitemap`, `spa_routes`, `swagger`, `wayback`, `websocket_endpoints`, `well_known`, `wordpress` |
+| `T1596.001` Search Open Technical Databases: DNS/Passive DNS | `passive_dns`, `subdomains` |
+| `T1596.002` Search Open Technical Databases: WHOIS | `rdap` |
+| `T1596.003` Search Open Technical Databases: Digital Certificates | `cert_transparency` |
+| `T1596.004` Search Open Technical Databases: CDNs | `waf_cdn` |
+| `T1596.005` Search Open Technical Databases: Scan Databases | `censys`, `shodan` |
 
-Datadog findings are grouped by signature category, each carrying its `matches`
-and `mitre`:
+</details>
+
+---
+
+## MCP (LLM Integration)
+
+Vexora ships a dependency-free **Model Context Protocol (MCP)** stdio server (`vexora-mcp`) speaking JSON-RPC 2.0 across protocol versions `2024-11-05` to `2025-11-25`, letting AI agents invoke reconnaissance modules directly with structured schemas instead of composing fragile shell commands.
+
+```bash
+vexora-mcp                                     # installed via RubyGems
+ruby /absolute/path/to/Vexora/exe/vexora-mcp   # from a local checkout
+make mcp                                       # via Makefile
+```
+
+### Step 1 — Install Vexora
+
+Install the gem so `vexora-mcp` is available on your `PATH`:
+
+```bash
+gem install Vexora
+which vexora-mcp
+```
+
+Or use a local checkout (get its absolute path once):
+
+```bash
+realpath exe/vexora-mcp
+# e.g. /Users/you/Vexora/exe/vexora-mcp
+```
+
+> **Tip for GUI apps (Claude Desktop, Cursor, Zed, Windsurf):** Desktop apps often launch with a minimal `PATH` that excludes rbenv/rvm/Homebrew Ruby shims. If a client reports `command not found`, replace `"vexora-mcp"` with the full path from `which vexora-mcp` (or use the full path from `which ruby` with `exe/vexora-mcp`).
+
+### Step 2 — Connect your platform
+
+#### Claude Code
+
+Add Vexora with a single command (installed gem):
+
+```bash
+# Project scope (default)
+claude mcp add vexora -- vexora-mcp
+
+# User-wide across all projects
+claude mcp add --scope user vexora -- vexora-mcp
+
+# With optional API keys
+claude mcp add --scope user \
+  -e GITHUB_TOKEN=ghp_xxx \
+  -e SHODAN_API_KEY=xxx \
+  vexora -- vexora-mcp
+```
+
+From a local checkout:
+
+```bash
+claude mcp add vexora -- ruby /absolute/path/to/Vexora/exe/vexora-mcp
+```
+
+Verify the registration:
+
+```bash
+claude mcp list
+```
+
+Or commit a project-level `.mcp.json` (template: [`lib/Vexora/mcp/clients/claude_code.json`](lib/Vexora/mcp/clients/claude_code.json)):
 
 ```json
 {
-  "datadog_detected": true,
-  "findings": {
-    "credentials": {
-      "matches": ["pub1234..."],
-      "mitre": [{ "id": "T1528", "name": "Steal Application Access Token", "tactic": "Credential Access" }]
+  "mcpServers": {
+    "vexora": {
+      "command": "vexora-mcp",
+      "env": {}
     }
   }
 }
 ```
 
-### Run everything
+#### OpenCode (V2)
 
-`all` runs every non-aggregator module, prints progress and writes a verbose
-per-module JSON log:
+Add Vexora to `opencode.json` / `opencode.jsonc` in your project root or `~/.config/opencode/opencode.json` (template: [`lib/Vexora/mcp/clients/opencode.json`](lib/Vexora/mcp/clients/opencode.json)):
 
-```bash
-ruby -Ilib exe/vexora -x "use all; set TARGET https://example.com; run"
-# log written to out/20261210T213000Z_example.com.log
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "vexora": {
+        "type": "local",
+        "command": ["vexora-mcp"],
+        "protocol": "legacy",
+        "timeout": {
+          "execution": 600000
+        },
+        "environment": {
+          "GITHUB_TOKEN": "",
+          "SHODAN_API_KEY": ""
+        }
+      }
+    }
+  }
+}
 ```
 
-Use `set SKIP shodan,censys` to skip modules that need API keys, `set ONLY
-secrets,wordpress` to run a subset, and `set OUTPUT_DIR /tmp/vexora` to change
-the log directory.
+For a local checkout, set `"command": ["ruby", "/absolute/path/to/Vexora/exe/vexora-mcp"]`.
+`"protocol": "legacy"` ensures the standard `initialize` handshake is used, and `timeout.execution` (10 min) gives aggregate `all` / `report` sweeps room to complete. Tools appear as `vexora_<tool>` (e.g. `vexora_secrets`).
 
-### Console commands
+#### Claude Desktop
 
-| Command | Description |
+Edit the Claude Desktop config file and restart the app:
+
+- **macOS:** `~/Library/Application Support/Claude/claude_desktop_config.json`
+- **Linux:** `~/.config/Claude/claude_desktop_config.json`
+- **Windows:** `%APPDATA%\Claude\claude_desktop_config.json`
+
+```json
+{
+  "mcpServers": {
+    "vexora": {
+      "command": "vexora-mcp",
+      "env": {
+        "GITHUB_TOKEN": "",
+        "SHODAN_API_KEY": ""
+      }
+    }
+  }
+}
+```
+
+#### Cursor
+
+Add the `mcpServers` block above to `~/.cursor/mcp.json` (global) or `.cursor/mcp.json` (project), then reload Cursor (template: [`lib/Vexora/mcp/clients/cursor.json`](lib/Vexora/mcp/clients/cursor.json)).
+
+#### VS Code / GitHub Copilot
+
+Create or update `.vscode/mcp.json` in your workspace (template: [`lib/Vexora/mcp/clients/vscode.json`](lib/Vexora/mcp/clients/vscode.json)):
+
+```json
+{
+  "servers": {
+    "vexora": {
+      "type": "stdio",
+      "command": "vexora-mcp",
+      "env": {}
+    }
+  }
+}
+```
+
+#### Zed
+
+Add a `context_servers` entry to `~/.config/zed/settings.json` (template: [`lib/Vexora/mcp/clients/zed.json`](lib/Vexora/mcp/clients/zed.json)):
+
+```json
+{
+  "context_servers": {
+    "vexora": {
+      "command": {
+        "path": "vexora-mcp",
+        "args": [],
+        "env": {}
+      }
+    }
+  }
+}
+```
+
+#### Trae, Windsurf, Cline & Roo Code
+
+These clients all use the standard `mcpServers` JSON format shown under Claude Desktop:
+
+| Platform | Config location | Template |
+| --- | --- | --- |
+| **Trae** | `~/.trae/mcp.json` or `.trae/mcp.json` | [`trae.json`](lib/Vexora/mcp/clients/trae.json) |
+| **Windsurf** | `~/.codeium/windsurf/mcp_config.json` | [`windsurf.json`](lib/Vexora/mcp/clients/windsurf.json) |
+| **Cline** | Cline panel → **MCP Servers** → **Configure MCP Servers** | [`claude_desktop.json`](lib/Vexora/mcp/clients/claude_desktop.json) |
+| **Roo Code** | Roo Code panel → **MCP Servers** → **Edit Global / Project MCP** (`.roo/mcp.json`) | [`claude_desktop.json`](lib/Vexora/mcp/clients/claude_desktop.json) |
+
+See [`lib/Vexora/mcp/README.md`](lib/Vexora/mcp/README.md) for local-checkout overrides and troubleshooting.
+
+### Usage with an LLM
+
+Once connected, describe the authorized target in natural language and let the model select the right tool:
+
+| You say | The model calls |
 | --- | --- |
-| `show modules` | List available tool modules |
-| `use <module>` | Select a module |
-| `show options` | Show the selected module's options |
-| `set <OPTION> <value>` | Set an option |
-| `unset <OPTION>` | Clear an option |
-| `run` / `exploit` | Run the selected module |
-| `back` | Deselect the current module |
-| `help` | Show help |
-| `exit` / `quit` | Leave the console |
+| List available recon modules and their MITRE techniques | `list_modules` |
+| Fingerprint technologies and check security headers on `https://example.com` | `tech_fingerprint`, `security_headers` |
+| Scan the page and scripts for leaked tokens on this staging target | `secrets` |
+| Audit our self-hosted GitLab surface and exposed `.git` / CI files | `gitlab`, `gitlab_api`, `gitlab_ci`, `dot_git` |
+| Run a focused multi-module sweep and save a verbose log | `all` (`ONLY="secrets,security_headers,wordpress"`) |
 
-### MCP server
-
-Vexora ships a dependency-free MCP stdio server that exposes every module as a
-tool. It works with Claude Code, Claude Desktop, Cursor, Trae, OpenCode, VS
-Code/Copilot, Windsurf, Cline, Roo Code and Zed.
+Verify the server locally without a client (exits cleanly when stdin closes):
 
 ```bash
-ruby /absolute/path/to/Vexora/exe/vexora-mcp
-# or
-make mcp
+printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"list_modules","arguments":{}}}' \
+  | vexora-mcp 2>/dev/null
 ```
 
-Tools include one entry per module (for example `secrets`, `wordpress`,
-`github`, `all`) plus `list_modules`, `module_info`, `run_module` and `console`.
-Resources expose the module catalogue and the complete MITRE ATT&CK mapping.
-Only use the server against targets you are authorized to assess.
+### Exposed MCP surface
 
-See [`lib/Vexora/mcp/README.md`](lib/Vexora/mcp/README.md) for per-client
-configuration and the ready-to-copy files in
-[`lib/Vexora/mcp/clients/`](lib/Vexora/mcp/clients/).
+| Kind | Name / URI | Purpose |
+| --- | --- | --- |
+| **Tools (68)** | `<module>` (e.g. `secrets`, `wordpress`, `github`, `all`) | One typed tool per Vexora module (`vexora_<module>` aliases also accepted) |
+| **Utility tools (4)** | `list_modules`, `module_info`, `run_module`, `console` | Catalogue discovery, option inspection, dynamic dispatch, and scripted console execution |
+| **Resources (3)** | `vexora://modules`, `vexora://mitre`, `vexora://readme` | Read-only JSON module catalogue, complete MITRE ATT&CK map, and README |
+| **Prompt (1)** | `authorized_recon` | Safe starting prompt template for authorized engagements |
 
-### Non-interactive
+Conventions:
 
-```bash
-# Run commands separated by ';'
-ruby -Ilib exe/vexora -x "use datadog; set TARGET https://example.com; run"
+- **Clean stdio transport**: `stdout` carries JSON-RPC 2.0 frames only; module console output and `all` progress are captured internally so the protocol stream is never corrupted.
+- **Structured results**: every tool returns JSON `content` plus `structuredContent`, with module-level and per-finding `mitre` mappings attached automatically.
+- **Sensitive credentials**: pass `GITHUB_TOKEN`, `SHODAN_API_KEY`, `CENSYS_API_ID`, and `CENSYS_API_SECRET` through your MCP client's `env` block rather than tool arguments so secrets are not stored in chat transcripts.
 
-# Run every module and write a verbose log
-ruby -Ilib exe/vexora -x "use all; set TARGET https://example.com; run"
+---
 
-# Run commands from a file
-ruby -Ilib exe/vexora -r recon.rc
-```
+## Extending Vexora
 
-### Adding a new tool
-
-Drop a file in `lib/Vexora/modules/`. The module declares its own
-environment (options) and implements `run`:
+Every module is self-contained. Drop a file in `lib/Vexora/modules/` and inherit from `Vexora::Module` — the console, `all`/`report` aggregators, and MCP server pick it up automatically with zero manual registration:
 
 ```ruby
+# frozen_string_literal: true
+
 module Vexora
   module Modules
     class MyTool < Vexora::Module
-      describe "mytool", "What this tool does"
+      describe "mytool", "What this tool does."
 
-      option "TARGET", description: "URL to scan", required: true
+      option "TARGET", description: "Target URL to scan", required: true
+      option "TIMEOUT", description: "Request timeout in seconds", default: 10
 
       def run
-        # return a Hash (rendered as JSON) or raise Vexora::Error
+        # Return a Hash (rendered as syntax-highlighted JSON) or raise Vexora::Error
+        { target: self["TARGET"], findings: [] }
       end
     end
   end
 end
 ```
 
-It is picked up automatically by the console — no registration step needed.
+---
 
-## Testing
-
-The suite uses **Minitest**, which ships with Ruby — no extra gems required
-(useful here, since the gemspec still carries `TODO:` metadata that breaks
-Bundler).
+## Development & Testing
 
 ```bash
-make test     # syntax check + the full Minitest suite (verbose)
-make check    # syntax check only
-make lint     # RuboCop
+make help         # list all Makefile targets
+make check        # syntax-check all Ruby files (ruby -c)
+make test         # syntax check + full Minitest suite (78 test files, verbose)
+make lint         # check style with RuboCop
+make format       # auto-correct style with RuboCop (-A)
+make run          # launch interactive console from local checkout
+make list         # print module list from local checkout
+make mcp          # start stdio MCP server from local checkout
+make build        # build pkg/Vexora-<version>.gem
+make install      # build and install gem locally
+make clean        # remove pkg/ and built .gem files
 ```
 
-Tests live in `test/` and drive the scanners against a local, in-process HTTP
-server (`test/test_helper.rb`), so they never touch the network. Each file can
-also be run on its own:
+The test suite uses **Minitest** and drives scanners against an in-process local HTTP fake server ([`test/test_helper.rb`](test/test_helper.rb)), so tests run fast, deterministically, and never touch the external network. Run any test file directly:
 
 ```bash
 ruby -Itest test/secrets_scanner_test.rb
+ruby -Itest test/mcp_server_test.rb
 ```
 
-## Development
+### Directory layout
 
-After checking out the repo, run `bin/setup` to install dependencies. You can also run `bin/console` for an interactive prompt that will allow you to experiment.
+```text
+Vexora/
+├── exe/
+│   ├── vexora                  # CLI entry point (interactive, -x, -r, --version)
+│   └── vexora-mcp              # Standalone MCP stdio server entry point
+├── lib/
+│   ├── Vexora.rb               # Top-level loader & auto-registration
+│   └── Vexora/
+│       ├── framework/          # Console, Module DSL, PageModule base, Registry
+│       ├── mcp/                # MCP JSON-RPC server, ToolRegistry, per-client JSON configs
+│       ├── modules/            # 68 self-contained reconnaissance modules + scanners
+│       ├── run_all/            # `all` runner & timestamped log writer
+│       ├── http.rb             # Shared HTTP client & redirect handling
+│       ├── probe.rb            # Active HTTP probe helpers
+│       ├── dns_query.rb        # DNS resolution helpers
+│       ├── page_scanner.rb     # Shared HTML/script fetcher & parser
+│       ├── mitre.rb            # Complete MITRE ATT&CK technique reference & index
+│       ├── theme.rb            # ANSI colour theme & TTY/NO_COLOR handling
+│       └── version.rb          # Gem version constant
+├── test/                       # 78 Minitest files + in-process FakeServer helper
+├── bin/                        # Development helpers (setup, console)
+├── Vexora.gemspec              # RubyGems package specification
+├── Makefile                    # Common developer & release tasks
+├── CHANGELOG.md                # Release history
+└── LICENSE.txt                 # MIT License
+```
 
-To install this gem onto your local machine, run `bundle exec rake install`. To release a new version, update the version number in `version.rb`, and then run `bundle exec rake release`, which will create a git tag for the version, push git commits and tags, and push the `.gem` file to [rubygems.org](https://rubygems.org).
+---
+
+## Publishing & Releases
+
+1. Bump `Vexora::VERSION` in [`lib/Vexora/version.rb`](lib/Vexora/version.rb) and update [`CHANGELOG.md`](CHANGELOG.md).
+2. Verify everything passes cleanly:
+
+```bash
+make test
+make lint
+```
+
+3. Build and push to [RubyGems.org](https://rubygems.org/gems/Vexora):
+
+```bash
+bundle exec rake release
+# or manually:
+make build
+gem push pkg/Vexora-*.gem
+```
+
+---
+
+<div align="center">
+
+<h2>Support</h2>
+
+<p>If you find this project useful, you are welcome to buy me a coffee</p>
+<p><sub>Your support keeps this project maintained and improving</sub></p>
+
+<br/>
+
+<strong>WeChat donation QR code</strong><br/><br/>
+<img src="https://raw.gitcode.com/ctkqiang_sr/ctkqiang_sr/raw/main/mm_reward_qrcode_1778988737577.png"
+     alt="WeChat donation QR code"
+     width="240"
+     style="border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);" />
+
+<br/>
+<br/>
+
+</div>
+
+---
 
 ## Contributing
 
-Bug reports and pull requests are welcome on GitHub at https://github.com/[USERNAME]/Vexora. This project is intended to be a safe, welcoming space for collaboration, and contributors are expected to adhere to the [Contributor Covenant](http://contributor-covenant.org) code of conduct.
+Bug reports and pull requests are welcome at [github.com/ctkqiang/Vexora](https://github.com/ctkqiang/Vexora). Contributors are expected to follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## License
 
-The gem is available as open source under the terms of the [MIT License](https://opensource.org/licenses/MIT).
-
-## Code of Conduct
-
-Everyone interacting in the Vexora project’s codebases, issue trackers, chat rooms and mailing lists is expected to follow the [code of conduct](https://github.com/[USERNAME]/Vexora/blob/master/CODE_OF_CONDUCT.md).
+MIT — see [LICENSE.txt](LICENSE.txt).

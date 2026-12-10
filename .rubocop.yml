@@ -19,10 +19,6 @@ Naming/FileName:
 Metrics:
   Enabled: false
 
-# The gemspec is scaffold-generated and still being filled in.
-Gemspec/RequiredRubyVersion:
-  Enabled: false
-
 # The scanners already carry file-level comments.
 Style/Documentation:
   Enabled: false

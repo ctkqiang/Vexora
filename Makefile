@@ -27,7 +27,7 @@ endef
 
 .DEFAULT_GOAL := help
 
-.PHONY: help setup console run list check test format lint build clean version mcp
+.PHONY: help setup console run list check test format lint build install clean version mcp mcp-test
 
 help: ## Show this help
 	@awk 'BEGIN {FS = ":.*## "; printf "Usage: make <target>\n\nTargets:\n"} /^[a-zA-Z_-]+:.*## / {printf "  %-10s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -44,8 +44,24 @@ run: ## Launch the Vexora console; pass commands via ARGS="..."
 list: ## List the available tool modules
 	@ruby -Ilib exe/vexora -x "show modules"
 
-mcp: ## Launch the Vexora MCP server (stdio)
+mcp: ## Launch the Vexora MCP server (stdio; silent by design — use mcp-test to verify)
 	@ruby -Ilib exe/vexora-mcp
+
+mcp-test: ## Smoke-test the MCP server (initialize + tools/list) over stdio
+	@printf '%s\n' \
+	  '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"make-mcp-test","version":"1.0"}}}' \
+	  '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}' \
+	| ruby -Ilib exe/vexora-mcp | ruby -rjson -e ' \
+	  seen_init = seen_tools = 0; \
+	  ARGF.each_line do |line| \
+	    msg = JSON.parse(line) rescue next; \
+	    seen_init  += 1 if msg["id"] == 1 && msg.dig("result", "serverInfo", "name") == "vexora"; \
+	    seen_tools += msg["result"]["tools"].size if msg["id"] == 2 && msg.dig("result", "tools").is_a?(Array); \
+	  end; \
+	  abort "initialize handshake failed" if seen_init.zero?; \
+	  abort "tools/list failed" if seen_tools.zero?; \
+	  puts "MCP server OK: handshake succeeded, #{seen_tools} tools listed" \
+	'
 
 check: ## Syntax-check every Ruby source file
 	@find lib -name '*.rb' -print0 | xargs -0 -n1 ruby -c >/dev/null
@@ -62,11 +78,15 @@ format: ## Auto-correct style with RuboCop
 lint: ## Check style with RuboCop without modifying files
 	$(call run_rubocop,)
 
-build: ## Build the gem package into pkg/
-	@gem build $(GEM).gemspec
+build: ## Build the .gem package into pkg/
+	@mkdir -p pkg
+	@gem build $(GEM).gemspec -o pkg/$(GEM)-$(VERSION).gem
+
+install: build ## Build and install the gem locally
+	@gem install --local pkg/$(GEM)-$(VERSION).gem
 
 clean: ## Remove build artifacts
-	@rm -f $(GEM)-*.gem
+	@rm -rf pkg $(GEM)-*.gem
 
 version: ## Print the current gem version
 	@echo $(VERSION)

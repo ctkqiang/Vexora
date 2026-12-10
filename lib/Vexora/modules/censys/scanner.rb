@@ -1,6 +1,5 @@
 # frozen_string_literal: true
 
-require "base64"
 require "json"
 require "resolv"
 
@@ -51,7 +50,7 @@ module Vexora
       end
 
       def credentials
-        Base64.strict_encode64("#{@api_id}:#{@api_secret}")
+        ["#{@api_id}:#{@api_secret}"].pack("m0")
       end
 
       def parse(body, ip)
