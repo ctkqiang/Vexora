@@ -6,6 +6,14 @@ module Vexora
   # complete module-level index; `attach` stamps it onto every module result.
   module Mitre
     TECHNIQUES = {
+      "T1016" => {
+        name: "System Network Configuration Discovery",
+        tactic: "Discovery"
+      },
+      "T1046" => {
+        name: "Network Service Discovery",
+        tactic: "Discovery"
+      },
       "T1589" => {
         name: "Gather Victim Identity Information",
         tactic: "Reconnaissance"
@@ -28,6 +36,10 @@ module Vexora
       },
       "T1592" => {
         name: "Gather Victim Host Information",
+        tactic: "Reconnaissance"
+      },
+      "T1592.001" => {
+        name: "Gather Victim Host Information: Hardware",
         tactic: "Reconnaissance"
       },
       "T1592.002" => {
@@ -127,6 +139,7 @@ module Vexora
       "api_versions" => %w[T1596],
       "aws" => %w[T1530 T1596],
       "azure" => %w[T1530 T1596],
+      "bluetooth" => %w[T1016 T1592.001],
       "cache_headers" => %w[T1592.002],
       "censys" => %w[T1596 T1596.005 T1590.005],
       "cert_transparency" => %w[T1596.003],
@@ -140,6 +153,7 @@ module Vexora
       "datadog" => %w[T1528 T1592.002],
       "dns_records" => %w[T1590.002],
       "dnssec" => %w[T1590.002],
+      "docker" => %w[T1046 T1592.002],
       "dom_sinks" => %w[T1592.002],
       "dot_git" => %w[T1552.001 T1213],
       "endpoints" => %w[T1596],
@@ -156,8 +170,10 @@ module Vexora
       "jenkins" => %w[T1592.002 T1596],
       "jwt" => %w[T1528 T1552.001],
       "known_vulns" => %w[T1595.002],
+      "mdns" => %w[T1016 T1046],
       "method_override" => %w[T1595.002],
       "mixed_content" => %w[T1592.002],
+      "mqtt" => %w[T1046 T1592.002],
       "mx_provider" => %w[T1590.002],
       "open_redirect" => %w[T1595.002],
       "passive_dns" => %w[T1596.001],
@@ -175,6 +191,8 @@ module Vexora
       "source_maps" => %w[T1592.002 T1213],
       "spa_routes" => %w[T1596],
       "sri" => %w[T1195.002],
+      "ssh" => %w[T1046 T1592.002],
+      "ssdp" => %w[T1046],
       "subdomain_takeover" => %w[T1584.001],
       "subdomains" => %w[T1596.001],
       "swagger" => %w[T1596 T1213],
@@ -187,6 +205,7 @@ module Vexora
       "wayback" => %w[T1593 T1596],
       "websocket_endpoints" => %w[T1596],
       "well_known" => %w[T1596],
+      "wifi" => %w[T1016 T1590],
       "wordpress" => %w[T1592.002 T1596],
       "zone_transfer" => %w[T1590.002]
     }.transform_values(&:freeze).freeze

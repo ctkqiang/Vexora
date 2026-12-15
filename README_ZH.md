@@ -3,13 +3,13 @@
 > [English](README.md) | **简体中文**
 
 <p align="center">
-  <code>68 个侦察模块</code> · <code>MITRE ATT&amp;CK</code> · <code>MCP 服务端</code> · <code>RubyGems</code> · Ruby 2.6+ · 零运行时依赖
+  <code>75 个侦察模块</code> · <code>MITRE ATT&amp;CK</code> · <code>MCP 服务端</code> · <code>RubyGems</code> · Ruby 2.6+ · 零运行时依赖
 </p>
 
 <p align="center">
   <a href="https://rubygems.org/gems/Vexora"><img src="https://img.shields.io/gem/v/Vexora?color=red&label=rubygems" alt="RubyGems"></a>
   <img src="https://img.shields.io/badge/ruby-%3E%3D%202.6-CC342D" alt="Ruby >= 2.6">
-  <img src="https://img.shields.io/badge/modules-68-0A66C2" alt="68 Modules">
+  <img src="https://img.shields.io/badge/modules-75-0A66C2" alt="75 Modules">
   <img src="https://img.shields.io/badge/MCP-stdio%20JSON--RPC%202.0-8A2BE2" alt="MCP Server">
   <a href="LICENSE.txt"><img src="https://img.shields.io/badge/license-MIT-blue" alt="License"></a>
 </p>
@@ -18,10 +18,10 @@
 将页面与脚本被动分析、HTTP 安全头审计、有界主动探测、TLS/DNS 检查、外部威胁情报富化与平台指纹识别整合进一套 Metasploit 风格的交互式 CLI 与 stdio MCP 服务端。
 
 - **零运行时依赖**：完全基于 Ruby 标准库（`Ruby >= 2.6.0`）实现，一条 `gem install Vexora` 即可安装，支持所有主流平台。
-- **7 大类 68 个侦察模块**：覆盖被动 DOM/脚本/密钥采集、响应头审计、主动路径与接口探测、网络/TLS/DNS 态势评估、公开情报源查询（crt.sh、Wayback、RDAP、Shodan、Censys、NVD）、平台枚举（GitHub、GitLab、WordPress、AWS、Azure、Jenkins、Datadog）及全量聚合器。
+- **8 大类 75 个侦察模块**：覆盖被动 DOM/脚本/密钥采集、响应头审计、主动路径与接口探测、网络/TLS/DNS 与局域网服务发现（mDNS、SSDP、SSH、MQTT）、公开情报源查询（crt.sh、Wayback、RDAP、Shodan、Censys、NVD）、平台枚举（GitHub、GitLab、WordPress、AWS、Azure、Jenkins、Datadog、Docker）、本机 Wi-Fi/蓝牙无线电资产盘点及全量聚合器。
 - **Metasploit 风格控制台 + 脚本化 CLI**：支持 `use` / `set` / `run` 交互式操作，也支持 `vexora -x "..."` 一行命令串联执行与 `vexora -r recon.rc` 资源脚本批量运行。
-- **内建 MITRE ATT&CK 映射**：统一维护 28 项 ATT&CK 技术编号、名称与战术（[`lib/Vexora/mitre.rb`](lib/Vexora/mitre.rb)），自动附加到每个模块输出及单条发现中。
-- **可被 LLM 直接调用（`vexora-mcp`）**：内置零依赖 MCP stdio 服务端，暴露 **72 个工具**（全部 68 个模块 + 4 个辅助工具，带 `ToolAnnotations` 与 `structuredContent`）、3 个只读 Resources 与 1 个预设 Prompt，开箱接入 Claude Code、Claude Desktop、Cursor、Trae、OpenCode、VS Code/Copilot、Windsurf、Cline、Roo Code 与 Zed。
+- **内建 MITRE ATT&CK 映射**：统一维护 31 项 ATT&CK 技术编号、名称与战术（[`lib/Vexora/mitre.rb`](lib/Vexora/mitre.rb)），自动附加到每个模块输出及单条发现中。
+- **可被 LLM 直接调用（`vexora-mcp`）**：内置零依赖 MCP stdio 服务端，暴露 **79 个工具**（全部 75 个模块 + 4 个辅助工具，带 `ToolAnnotations` 与 `structuredContent`）、3 个只读 Resources 与 1 个预设 Prompt，开箱接入 Claude Code、Claude Desktop、Cursor、Trae、OpenCode、VS Code/Copilot、Windsurf、Cline、Roo Code 与 Zed。
 - **高信噪比与安全护栏**：密钥与敏感 JWT 声明在输出前自动脱敏；主动探测使用无害金丝雀标记（`recon-tool-canary.example`）；路径枚举先做软 404 校准抑制误报；需要 API Key 的模块缺少凭据时明确报错而非静默返回空结果。
 - **留痕日志与终端友好**：`all` 模块实时打印进度并将完整 JSON 结果写入 `out/{timestamp}_{target}.log`；交互终端启用 ANSI 语法高亮，管道重定向或设置 `NO_COLOR=1` 时自动切换纯文本。
 
@@ -91,12 +91,16 @@ ruby -Ilib exe/vexora-mcp
 ```bash
 vexora                                                          # 启动交互式控制台
 vexora --version                                                # 查看版本
-vexora -x "show modules"                                        # 列出全部 68 个模块
+vexora -x "show modules"                                        # 列出全部 75 个模块
 vexora -x "use secrets; set TARGET https://example.com; run"    # 运行单个模块
 vexora -x "use gitlab; set TARGET https://gitlab.example.com; run"
 vexora -x "use wordpress; set TARGET https://example.com; run"
 vexora -x "use rdap; set TARGET example.com; run"
-vexora -x "use all; set TARGET https://example.com; set SKIP shodan,censys; run"
+vexora -x "use wifi; set TARGET en0; run"                       # 本机 Wi-Fi 资产盘点
+vexora -x "use bluetooth; set TARGET default; run"              # 本机蓝牙资产盘点
+vexora -x "use ssh; set TARGET host.example.com; run"           # SSH 横幅与算法审计
+vexora -x "use docker; set TARGET http://127.0.0.1:2375; run"   # Docker API 暴露检测
+vexora -x "use all; set TARGET https://example.com; set SKIP shodan,censys,wifi,bluetooth; run"
 vexora -r recon.rc                                              # 执行资源脚本文件
 ```
 
@@ -133,7 +137,7 @@ vexora (datadog) ❯ run
 
 | 命令 | 说明 |
 | --- | --- |
-| `show modules` | 列出全部 68 个可用侦察模块 |
+| `show modules` | 列出全部 75 个可用侦察模块 |
 | `use <module>` | 选中指定模块 |
 | `show options` | 查看当前模块的选项、当前值与必填项 |
 | `set <OPTION> <value>` | 设置选项值 |
@@ -161,20 +165,21 @@ vexora (datadog) ❯ run
 
 ## 模块总览
 
-Vexora 共内置 **68 个模块**，按侵入程度分为 7 组。所有模块均接收 `TARGET` 参数，其余参数均为可选（可通过 `show options` 查看）。
+Vexora 共内置 **75 个模块**，按能力与侵入程度分为 8 组。所有模块均接收 `TARGET` 参数，其余参数均为可选（可通过 `show options` 查看）。本机无线电模块（`wifi`、`bluetooth`）的 `TARGET` 为本地网卡或作用域标签（如 `en0`、`hci0`、`local`），会拒绝 URL；对远程目标运行 `all` 时可使用 `SKIP wifi,bluetooth` 跳过。
 
 | 分组 | 数量 | 模块列表 | 核心能力 |
 | --- | :---: | --- | --- |
 | **被动分析（页面与脚本）** | 20 | `secrets`, `security_headers`, `cookies`, `tech_fingerprint`, `sri`, `source_maps`, `endpoints`, `firebase`, `cloud_buckets`, `third_parties`, `pii`, `comments`, `verbose_errors`, `mixed_content`, `websocket_endpoints`, `spa_routes`, `forms`, `dom_sinks`, `jwt`, `postmessage` | 获取目标页面与同源脚本，分析响应内容、HTML 标记与前端 JavaScript 暴露面。 |
 | **响应头审计** | 5 | `waf_cdn`, `cors`, `csp`, `cache_headers`, `redirects` | 识别 WAF/CDN/缓存层，审计 CORS、CSP、缓存控制与跳转链配置缺陷。 |
 | **有界主动探测** | 19 | `sensitive_paths`, `api_docs`, `http_methods`, `robots`, `well_known`, `api_versions`, `swagger`, `graphql_schema`, `open_redirect`, `host_header`, `method_override`, `crawler`, `dot_git`, `gitlab`, `gitlab_api`, `gitlab_ci`, `crossdomain`, `security_txt`, `sitemap` | 发送少量有界 HTTP 请求，枚举敏感路径、API 文档、元数据文件，并检测重定向/Host 头/方法覆写行为。 |
-| **网络 / TLS / DNS** | 7 | `tls`, `tls_deep`, `dns_records`, `dnssec`, `mx_provider`, `zone_transfer`, `subdomain_takeover` | 检查 TLS 证书与过时协议、解析 DNS 记录、评估 SPF/DMARC/DNSSEC/邮件服务商、测试 AXFR 域传送与悬空 CNAME 接管。 |
+| **网络 / TLS / DNS / 服务** | 11 | `tls`, `tls_deep`, `dns_records`, `dnssec`, `mx_provider`, `zone_transfer`, `subdomain_takeover`, `mdns`, `ssdp`, `ssh`, `mqtt` | 检查 TLS 证书与过时协议、解析 DNS 记录、评估 SPF/DMARC/DNSSEC/邮件服务商、测试 AXFR 域传送与悬空 CNAME 接管；发现局域网 mDNS/SSDP/UPnP 服务，审计 SSH 横幅/KEXINIT 算法，检测 MQTT broker 是否允许匿名连接。 |
 | **外部情报富化** | 9 | `subdomains`, `cert_transparency`, `wayback`, `favicon`, `passive_dns`, `shodan`, `censys`, `known_vulns`, `rdap` | 查询公开情报源（crt.sh、Wayback Machine、被动 DNS、Shodan、Censys、RDAP、NVD）或计算 Favicon 关联哈希（`mmh3` / MD5 / SHA256）。 |
-| **平台专项** | 6 | `datadog`, `github`, `wordpress`, `aws`, `azure`, `jenkins` | 针对特定平台做指纹识别与未授权暴露面枚举：Datadog SDK/Token、GitHub 组织/仓库、WordPress、公有 S3/Azure 存储桶与 Jenkins 控制台。 |
+| **平台专项** | 7 | `datadog`, `github`, `wordpress`, `aws`, `azure`, `jenkins`, `docker` | 针对特定平台做指纹识别与未授权暴露面枚举：Datadog SDK/Token、GitHub 组织/仓库、WordPress、公有 S3/Azure 存储桶、Jenkins 控制台与 Docker Engine API。 |
+| **本机主机与无线电** | 2 | `wifi`, `bluetooth` | 以只读方式盘点本机无线电：周边 Wi-Fi 安全态势（开放/WEP/旧版 WPA/WPS、重复 SSID）与蓝牙适配器/配对设备状态（可发现/可配对）。 |
 | **聚合运行** | 2 | `report`, `all` | 批量运行所有非聚合模块并汇总结果；`all` 还会输出进度并将完整日志写入 `out/{timestamp}_{target}.log`。 |
 
 <details>
-<summary><strong>展开查看全部 68 个模块说明</strong></summary>
+<summary><strong>展开查看全部 75 个模块说明</strong></summary>
 
 | 模块 | 说明 |
 | --- | --- |
@@ -183,6 +188,7 @@ Vexora 共内置 **68 个模块**，按侵入程度分为 7 组。所有模块�
 | `api_versions` | 探测常见 API 版本前缀（`/api/v1`、`/v2`、`/rest`）。 |
 | `aws` | 提取 S3 存储桶引用并检测公有列桶权限，盘点 CloudFront 域名。 |
 | `azure` | 提取 Azure Blob 容器与 App Service 引用，检测容器公有列举。 |
+| `bluetooth` | 盘点本机蓝牙适配器与已配对/已知设备，标记可发现与可配对状态。 |
 | `cache_headers` | 分析 `Cache-Control` / `Vary` / `Age` 头部的缓存投毒与信息泄露风险。 |
 | `censys` | 通过 Censys 查询主机暴露服务与证书信息。 |
 | `cert_transparency` | 查询证书透明日志，提取签发机构、有效期与 SAN 列表。 |
@@ -196,6 +202,7 @@ Vexora 共内置 **68 个模块**，按侵入程度分为 7 组。所有模块�
 | `datadog` | 识别 Datadog 前端 SDK、上报端点与暴露的客户端 Token。 |
 | `dns_records` | 收集 `A`、`AAAA`、`MX`、`NS`、`TXT`、`CNAME` 记录与 SPF/DMARC 配置。 |
 | `dnssec` | 检查域名是否发布 `DNSKEY` / `DS` 记录。 |
+| `docker` | 探测 Docker Engine API 是否存在未授权访问，并盘点容器、镜像、卷与网络。 |
 | `dom_sinks` | 映射危险 JavaScript 汇聚点（`innerHTML`、`eval`、`document.write`）。 |
 | `dot_git` | 检测暴露的 `/.git/` 目录并报告可读的仓库构件。 |
 | `endpoints` | 从页面和同源脚本中提取 API 端点与内部路径。 |
@@ -212,8 +219,10 @@ Vexora 共内置 **68 个模块**，按侵入程度分为 7 组。所有模块�
 | `jenkins` | 识别 Jenkins 并探测 API、登录、管理界面与脚本控制台暴露面。 |
 | `jwt` | 提取页面与脚本中的 JWT，解码头部与载荷（自动脱敏敏感字段）。 |
 | `known_vulns` | 识别目标组件版本并对接 NVD 查询已知 CVE。 |
+| `mdns` | 通过 mDNS/DNS-SD 发现本地链路主机广播的服务类型与实例（SRV/TXT/A）。 |
 | `method_override` | 检测服务端是否信任 `X-HTTP-Method-Override` 请求头。 |
 | `mixed_content` | 标记 HTTPS 页面中加载的不安全 `http://` 资源。 |
+| `mqtt` | 发送匿名 MQTT 3.1.1 CONNECT，标记接受未认证客户端的 broker。 |
 | `mx_provider` | 解析 MX 记录并归属域名的邮件服务商。 |
 | `open_redirect` | 探测常见跳转参数是否存在开放重定向行为。 |
 | `passive_dns` | 通过被动 DNS 数据源反查域名关联主机名。 |
@@ -232,6 +241,8 @@ Vexora 共内置 **68 个模块**，按侵入程度分为 7 组。所有模块�
 | `source_maps` | 检测页面或脚本引用的暴露 JavaScript Source Map（`.js.map`）。 |
 | `spa_routes` | 从前端脚本提取 React Router / Vue Router / Angular 客户端路由。 |
 | `sri` | 发现未配置 Subresource Integrity（SRI）的跨域脚本与样式表。 |
+| `ssdp` | 发现本地链路 UPnP/SSDP 设备、解析设备描述并标记 Internet Gateway 设备。 |
+| `ssh` | 读取 SSH 横幅与 KEXINIT 算法列表，标记 SSHv1 及过时 KEX/加密/MAC/主机密钥算法。 |
 | `subdomain_takeover` | 解析 CNAME 链并标记指向可认领服务的悬空记录。 |
 | `subdomains` | 从证书透明日志（`crt.sh`）枚举子域名。 |
 | `swagger` | 定位并解析暴露的 Swagger/OpenAPI 规范（接口、服务地址、鉴权方式）。 |
@@ -244,6 +255,7 @@ Vexora 共内置 **68 个模块**，按侵入程度分为 7 组。所有模块�
 | `wayback` | 从 Wayback Machine CDX API 采集目标历史 URL。 |
 | `websocket_endpoints` | 从页面与脚本中提取 `ws://` / `wss://` WebSocket 端点。 |
 | `well_known` | 探测 `/.well-known/` 元数据路径（`security.txt`、OIDC、`assetlinks.json` 等）。 |
+| `wifi` | 通过本地网卡盘点周边 Wi-Fi 网络，标记开放、WEP、旧版 WPA、WPS 与重复 SSID（疑似邪恶双胞胎）。 |
 | `wordpress` | 识别 WordPress 并枚举 REST API、XML-RPC、readme 与作者枚举面。 |
 | `zone_transfer` | 对目标域名权威 DNS 尝试 AXFR 域传送检测。 |
 
@@ -508,7 +520,7 @@ printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"l
 
 | 类型 | 名称 / URI | 用途 |
 | --- | --- | --- |
-| **模块工具（68）** | `<module>`（如 `secrets`、`wordpress`、`github`、`all`） | 每个侦察模块对应一个带强类型 Schema 的工具（同时兼容 `vexora_<module>` 别名） |
+| **模块工具（75）** | `<module>`（如 `secrets`、`wordpress`、`github`、`all`） | 每个侦察模块对应一个带强类型 Schema 的工具（同时兼容 `vexora_<module>` 别名） |
 | **辅助工具（4）** | `list_modules`、`module_info`、`run_module`、`console` | 模块目录查询、选项与 ATT&CK 详情、动态调度与脚本化控制台执行 |
 | **只读资源（3）** | `vexora://modules`、`vexora://mitre`、`vexora://readme` | 完整模块目录 JSON、MITRE ATT&CK 映射表与 README 文档 |
 | **预设提示词（1）** | `authorized_recon` | 授权侦察任务的安全起步提示词模板 |
@@ -552,7 +564,7 @@ end
 ```bash
 make help         # 查看全部 Makefile 目标
 make check        # 语法检查（ruby -c）
-make test         # 语法检查 + 完整 Minitest 测试套件（78 个测试文件）
+make test         # 语法检查 + 完整 Minitest 测试套件（85 个测试文件）
 make lint         # RuboCop 代码风格检查
 make format       # RuboCop 自动修复格式
 make run          # 从源码目录启动交互式控制台

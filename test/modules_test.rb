@@ -4,16 +4,16 @@ require_relative "test_helper"
 
 class ModulesTest < Minitest::Test
   EXPECTED = %w[
-    all api_docs api_versions aws azure cache_headers censys cert_transparency
-    cloud_buckets comments cookies cors crawler crossdomain csp datadog
-    dns_records dnssec dom_sinks dot_git endpoints favicon firebase forms github
-    gitlab gitlab_api gitlab_ci graphql_schema host_header http_methods jenkins jwt
-    known_vulns method_override mixed_content mx_provider open_redirect
-    passive_dns pii postmessage rdap redirects report robots secrets
-    security_headers security_txt sensitive_paths shodan sitemap source_maps
-    spa_routes sri subdomain_takeover subdomains swagger tech_fingerprint
-    third_parties tls tls_deep verbose_errors waf_cdn wayback
-    websocket_endpoints well_known wordpress zone_transfer
+    all api_docs api_versions aws azure bluetooth cache_headers censys
+    cert_transparency cloud_buckets comments cookies cors crawler crossdomain csp
+    datadog dns_records dnssec docker dom_sinks dot_git endpoints favicon firebase
+    forms github gitlab gitlab_api gitlab_ci graphql_schema host_header
+    http_methods jenkins jwt known_vulns mdns method_override mixed_content mqtt
+    mx_provider open_redirect passive_dns pii postmessage rdap redirects report
+    robots secrets security_headers security_txt sensitive_paths shodan sitemap
+    source_maps spa_routes sri ssdp ssh subdomain_takeover subdomains swagger
+    tech_fingerprint third_parties tls tls_deep verbose_errors waf_cdn wayback
+    websocket_endpoints well_known wifi wordpress zone_transfer
   ].freeze
 
   def test_all_expected_modules_are_registered
