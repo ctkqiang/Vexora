@@ -1,0 +1,161 @@
+stages:
+  - test
+  - lint
+  - build
+  - release
+
+variables:
+  BUNDLE_PATH: "vendor/bundle"
+
+workflow:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH'
+    - if: '$CI_COMMIT_TAG'
+    - if: '$CI_PIPELINE_SOURCE == "web"'
+
+default:
+  interruptible: true
+  cache:
+    key:
+      files:
+        - Gemfile
+        - Vexora.gemspec
+    paths:
+      - vendor/bundle
+
+.test:
+  stage: test
+  image: ruby:4.0
+  script:
+    - ruby -v
+    - bundle install --jobs 4 --retry 3
+    - bundle exec rake test
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH'
+    - if: '$CI_COMMIT_TAG'
+
+test:ruby-4.0:
+  extends: .test
+  script:
+    - ruby -v
+    - bundle install --jobs 4 --retry 3
+    - bundle exec rake test
+    - printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"gitlab-ci","version":"1"}}}' | ruby -Ilib exe/vexora-mcp | grep -q '"serverInfo"'
+
+test:ruby-3.3:
+  extends: .test
+  image: ruby:3.3
+
+lint:
+  stage: lint
+  image: ruby:4.0
+  allow_failure: true
+  script:
+    - gem install rubocop --no-document
+    - rubocop --format simple
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH'
+    - if: '$CI_COMMIT_TAG'
+
+build:gem:
+  stage: build
+  image: ruby:4.0
+  script:
+    - VERSION=$(ruby -Ilib -e 'require "Vexora/version"; print Vexora::VERSION')
+    - mkdir -p pkg
+    - gem build Vexora.gemspec -o "pkg/Vexora-${VERSION}.gem"
+    - gem install --local --no-document --install-dir "$CI_PROJECT_DIR/.gem-home" --bindir "$CI_PROJECT_DIR/.gem-bin" "pkg/Vexora-${VERSION}.gem"
+    - GEM_HOME="$CI_PROJECT_DIR/.gem-home" GEM_PATH="$CI_PROJECT_DIR/.gem-home" "$CI_PROJECT_DIR/.gem-bin/vexora" --version
+    - GEM_HOME="$CI_PROJECT_DIR/.gem-home" GEM_PATH="$CI_PROJECT_DIR/.gem-home" "$CI_PROJECT_DIR/.gem-bin/vexora" -x "show modules" | grep -q "Modules (84)"
+  artifacts:
+    paths:
+      - pkg/*.gem
+    expire_in: 1 week
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH'
+    - if: '$CI_COMMIT_TAG'
+
+build:binaries:
+  stage: build
+  image: ruby:4.0
+  before_script:
+    - apt-get update -qq && apt-get install -y -qq --no-install-recommends bash curl ca-certificates unzip > /dev/null
+  script:
+    - gem install ocran --no-document
+    - bash script/build-binaries.sh dist
+    - ./dist/vexora-*-universal.com --version
+    - printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"gitlab-ci","version":"1"}}}' | ./dist/vexora-mcp-*-universal.com 2>/dev/null | grep -q '"serverInfo"'
+  artifacts:
+    paths:
+      - dist/
+    expire_in: 1 week
+  rules:
+    - if: '$CI_COMMIT_TAG'
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+    - if: '$CI_PIPELINE_SOURCE == "web"'
+
+release:gem:
+  stage: release
+  image: ruby:4.0
+  needs:
+    - job: build:gem
+      artifacts: true
+    - job: build:binaries
+      artifacts: true
+  before_script:
+    - apt-get update -qq && apt-get install -y -qq --no-install-recommends curl ca-certificates > /dev/null
+  script:
+    - |
+      set -eu
+      VERSION=$(ruby -Ilib -e 'require "Vexora/version"; print Vexora::VERSION')
+      TAG_VERSION="${CI_COMMIT_TAG#v}"
+      if [ "$VERSION" != "$TAG_VERSION" ]; then
+        echo "Tag ${CI_COMMIT_TAG} does not match Vexora::VERSION ${VERSION}" >&2
+        exit 1
+      fi
+      GEM_FILE="pkg/Vexora-${VERSION}.gem"
+      if [ -n "${RUBYGEMS_API_KEY:-}" ]; then
+        GEM_HOST_API_KEY="${RUBYGEMS_API_KEY}" gem push "${GEM_FILE}"
+      else
+        echo "RUBYGEMS_API_KEY is not set; skipping RubyGems publish"
+      fi
+      cp "${GEM_FILE}" dist/
+      (
+        cd dist
+        if command -v sha256sum >/dev/null 2>&1; then
+          sha256sum "Vexora-${VERSION}.gem" "vexora-${VERSION}-universal.com" "vexora-mcp-${VERSION}-universal.com" > SHA256SUMS
+        else
+          shasum -a 256 "Vexora-${VERSION}.gem" "vexora-${VERSION}-universal.com" "vexora-mcp-${VERSION}-universal.com" > SHA256SUMS
+        fi
+      )
+      PACKAGE_BASE="${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/vexora/${CI_COMMIT_TAG}"
+      upload() {
+        curl --fail --silent --show-error --header "JOB-TOKEN: ${CI_JOB_TOKEN}" --upload-file "$1" "${PACKAGE_BASE}/$2"
+      }
+      upload "dist/Vexora-${VERSION}.gem" "Vexora.gem"
+      upload "dist/vexora-${VERSION}-universal.com" "vexora-universal.com"
+      upload "dist/vexora-mcp-${VERSION}-universal.com" "vexora-mcp-universal.com"
+      upload "dist/SHA256SUMS" "SHA256SUMS"
+  artifacts:
+    paths:
+      - dist/
+  rules:
+    - if: '$CI_COMMIT_TAG'
+  release:
+    tag_name: $CI_COMMIT_TAG
+    name: "Vexora ${CI_COMMIT_TAG}"
+    description: "Automated release for Vexora ${CI_COMMIT_TAG}."
+    assets:
+      links:
+        - name: "RubyGem (cross-platform)"
+          url: "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/vexora/${CI_COMMIT_TAG}/Vexora.gem"
+        - name: "vexora universal binary (Linux/macOS/Windows)"
+          url: "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/vexora/${CI_COMMIT_TAG}/vexora-universal.com"
+        - name: "vexora-mcp universal binary (Linux/macOS/Windows)"
+          url: "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/vexora/${CI_COMMIT_TAG}/vexora-mcp-universal.com"
+        - name: "SHA256SUMS"
+          url: "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/vexora/${CI_COMMIT_TAG}/SHA256SUMS"

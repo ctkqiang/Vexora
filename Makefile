@@ -27,7 +27,7 @@ endef
 
 .DEFAULT_GOAL := help
 
-.PHONY: help setup console run list check test format lint build install clean version mcp mcp-test
+.PHONY: help setup console run list check test format lint build binaries install clean version mcp mcp-test
 
 help: ## Show this help
 	@awk 'BEGIN {FS = ":.*## "; printf "Usage: make <target>\n\nTargets:\n"} /^[a-zA-Z_-]+:.*## / {printf "  %-10s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -81,6 +81,9 @@ lint: ## Check style with RuboCop without modifying files
 build: ## Build the .gem package into pkg/
 	@mkdir -p pkg
 	@gem build $(GEM).gemspec -o pkg/$(GEM)-$(VERSION).gem
+
+binaries: ## Build universal (Linux/macOS/Windows) .com binaries with OCRAN + CosmoRuby
+	@bash script/build-binaries.sh dist
 
 install: build ## Build and install the gem locally
 	@gem install --local pkg/$(GEM)-$(VERSION).gem

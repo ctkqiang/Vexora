@@ -3,7 +3,7 @@
 A dependency-free [Model Context Protocol](https://modelcontextprotocol.io)
 server for Vexora, implemented in Ruby and speaking MCP over stdio.
 
-It exposes **all 75 Vexora modules** as individual MCP tools, plus discovery,
+It exposes **all 84 Vexora modules** as individual MCP tools, plus discovery,
 module-info, generic-run and console tools:
 
 | Tool | Purpose |

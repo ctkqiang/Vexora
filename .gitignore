@@ -6,6 +6,9 @@
 /doc/
 /out/
 /pkg/
+/dist/
+/.cache/
+/vendor/bundle/
 /spec/reports/
 /tmp/
 /*.gem
