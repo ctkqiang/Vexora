@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
-require "cgi"
 require "json"
+require "uri"
 
 require "Vexora/http"
 require "Vexora/modules/tech_fingerprint/scanner"
@@ -54,7 +54,8 @@ module Vexora
 
       def cves_for(product)
         body = @http.fetch_text(
-          "#{NVD}?keywordSearch=#{CGI.escape(product[:product])}&resultsPerPage=#{@per_product}",
+          "#{NVD}?keywordSearch=#{URI.encode_www_form_component(product[:product])}" \
+          "&resultsPerPage=#{@per_product}",
           max_redirects: 3
         )
         return [] unless body

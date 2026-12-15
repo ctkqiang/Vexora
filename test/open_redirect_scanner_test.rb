@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require "cgi"
+require "uri"
 
 require_relative "test_helper"
 
@@ -11,7 +11,7 @@ class OpenRedirectScannerTest < Minitest::Test
 
   def test_flags_a_reflected_redirect_parameter
     canary = Vexora::OpenRedirect::Scanner::CANARY
-    target = "/?url=#{CGI.escape(canary)}"
+    target = "/?url=#{URI.encode_www_form_component(canary)}"
     routes = { target => { status: 302, body: "", headers: { "Location" => canary } } }
 
     FakeServer.serve(routes) do |server|

@@ -1,7 +1,5 @@
 # frozen_string_literal: true
 
-require "cgi"
-
 require "Vexora/http"
 
 module Vexora
@@ -19,6 +17,10 @@ module Vexora
       LOC = /<loc>\s*([^<\s]+)\s*<\/loc>/i.freeze
       INDEX = /<sitemapindex\b/i.freeze
       DOCUMENT = /<(?:urlset|sitemapindex)\b/i.freeze
+      HTML_ENTITIES = {
+        "amp" => "&", "lt" => "<", "gt" => ">", "quot" => '"', "apos" => "'"
+      }.freeze
+      HTML_ENTITY = /&(?:#x([0-9a-fA-F]+)|#(\d+)|(amp|lt|gt|quot|apos));/.freeze
 
       def initialize(url, max_sitemaps: 5, max_urls: 100, http: Vexora::HTTP, timeout: 10)
         @base = Vexora::HTTP.normalize(url)
@@ -107,8 +109,23 @@ module Vexora
 
       def locations(body, base)
         body.scan(LOC).flatten.map do |entry|
-          Vexora::HTTP.join(base, CGI.unescapeHTML(entry.strip))
+          Vexora::HTTP.join(base, unescape_html(entry.strip))
         end.compact.uniq
+      end
+
+      def unescape_html(value)
+        value.to_s.gsub(HTML_ENTITY) do
+          hex = Regexp.last_match(1)
+          decimal = Regexp.last_match(2)
+          named = Regexp.last_match(3)
+          if hex
+            [hex.to_i(16)].pack("U")
+          elsif decimal
+            [decimal.to_i].pack("U")
+          else
+            HTML_ENTITIES.fetch(named, "")
+          end
+        end
       end
 
       def finding(url)

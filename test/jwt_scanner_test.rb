@@ -1,13 +1,12 @@
 # frozen_string_literal: true
 
-require "base64"
 require "json"
 
 require_relative "test_helper"
 
 class JwtScannerTest < Minitest::Test
   def segment(hash)
-    Base64.urlsafe_encode64(JSON.generate(hash), padding: false)
+    [JSON.generate(hash)].pack("m0").tr("+/", "-_").delete("=")
   end
 
   def token(header, payload, signature = "")

@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
-require "cgi"
 require "json"
 require "time"
+require "uri"
 
 require "Vexora/http"
 
@@ -30,7 +30,7 @@ module Vexora
         return { target: @target, error: "Could not parse target" } unless query
 
         response, final_url = @http.fetch(
-          "#{ENDPOINT}/#{query[:type]}/#{CGI.escape(query[:value])}"
+          "#{ENDPOINT}/#{query[:type]}/#{URI.encode_www_form_component(query[:value])}"
         )
         return { target: @target, error: "Failed to query RDAP" } unless response
 

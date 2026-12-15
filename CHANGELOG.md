@@ -30,6 +30,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - GitLab CI pipeline (`.gitlab-ci.yml`) with tests, gem/binary builds, Generic Package Registry uploads and tag-triggered releases.
 - Universal cross-platform single-file binaries via OCRAN + CosmoRuby (`script/build-binaries.sh`, `make binaries`) producing `vexora`/`vexora-mcp` `.com` executables for Linux, macOS and Windows.
 
+### Fixed
+
+- Removed `cgi` and `base64` stdlib requires so the suite runs cleanly on Ruby 4.0 Bundler-isolated installs (use `URI` encoding, `pack`/`unpack`, and a local HTML entity unescaper instead).
+
 ## [0.1.0] - 2026-12-10
 
 ### Added

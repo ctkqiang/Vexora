@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require "cgi"
+require "uri"
 
 require "Vexora/http"
 
@@ -38,7 +38,7 @@ module Vexora
       private
 
       def probe(param)
-        target = Vexora::HTTP.join(@url, "/?#{param}=#{CGI.escape(CANARY)}")
+        target = Vexora::HTTP.join(@url, "/?#{param}=#{URI.encode_www_form_component(CANARY)}")
         return nil unless target
 
         response = @http.request(target, open_timeout: @timeout, read_timeout: @timeout)
