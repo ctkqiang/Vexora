@@ -29,6 +29,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - GitHub Actions CI/release workflows (`.github/workflows/ci.yml`, `.github/workflows/release.yml`) covering Ruby 2.6–4.0 on Linux plus macOS/Windows, gem publishing and GitHub Release assets.
 - GitLab CI pipeline (`.gitlab-ci.yml`) with tests, gem/binary builds, Generic Package Registry uploads and tag-triggered releases.
 - Universal cross-platform single-file binaries via OCRAN + CosmoRuby (`script/build-binaries.sh`, `make binaries`) producing `vexora`/`vexora-mcp` `.com` executables for Linux, macOS and Windows.
+- MCP server upgrades: `search_modules` and `run_modules` utility tools (6 utility tools / 90 tools total), resource templates for `vexora://modules/{module}` and `vexora://mitre/{technique}`, version/changelog resources, and `web_recon`/`exposed_panels_recon`/`local_radio_recon` prompts.
 
 ### Fixed
 

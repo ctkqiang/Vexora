@@ -4,25 +4,37 @@ A dependency-free [Model Context Protocol](https://modelcontextprotocol.io)
 server for Vexora, implemented in Ruby and speaking MCP over stdio.
 
 It exposes **all 84 Vexora modules** as individual MCP tools, plus discovery,
-module-info, generic-run and console tools:
+search, module-info, generic/single/batch-run and console tools (90 tools total):
 
 | Tool | Purpose |
 | --- | --- |
 | `list_modules` | Every module with description, options and MITRE ATT&CK mapping |
+| `search_modules` | Search modules by keyword and/or MITRE ATT&CK ID, name or tactic |
 | `module_info` | One module's options and MITRE mapping |
 | `run_module` | Run any module by name with an options object |
+| `run_modules` | Run modules in sequence with shared options and per-module overrides |
 | `console` | Run Vexora console commands (`use …; set …; run`) |
 | `<module>` | One tool per module, e.g. `secrets`, `wordpress`, `github`, `all` |
 
-Resources:
+Resources (5):
 
 - `vexora://modules` — complete module catalogue as JSON
 - `vexora://mitre` — complete technique reference and module index
 - `vexora://readme` — this repository's README
+- `vexora://version` — server name and version JSON
+- `vexora://changelog` — release history
 
-Prompt:
+Resource templates (2):
+
+- `vexora://modules/{module}` — options, defaults and MITRE mapping for one module
+- `vexora://mitre/{technique}` — technique metadata and mapped modules
+
+Prompts (4):
 
 - `authorized_recon` — a safe starting prompt for an authorized target
+- `web_recon` — web fingerprinting, headers, secrets, APIs and exposed files workflow
+- `exposed_panels_recon` — Actuator, Grafana, QuestDB, Kubernetes, Docker, Prometheus and service checks
+- `local_radio_recon` — local Wi-Fi and Bluetooth inventory on an authorized machine
 
 Every tool result includes JSON `content` and, on modern clients,
 `structuredContent`. A module-level `mitre` mapping is attached automatically;
@@ -191,6 +203,9 @@ may be stored in client logs.
 
 - "List Vexora modules, then run `tech_fingerprint` against
   `https://example.com` and summarize the MITRE techniques."
+- "Use `search_modules` with `mitre=T1046` to find service-discovery modules."
+- "Use `run_modules` with shared `TARGET` to run `security_headers`, `cookies`
+  and `secrets` in one call."
 - "Use `secrets` and `security_headers` on this authorized staging URL."
 - "Run `wordpress` against the authorized target and explain each finding."
 - "Run `all` with `ONLY=secrets,security_headers,wordpress` on the target and

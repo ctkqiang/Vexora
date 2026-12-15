@@ -59,14 +59,16 @@ class McpServerTest < Minitest::Test
     tools = responses.last.dig("result", "tools")
     names = tools.map { |tool| tool["name"] }
 
-    assert_equal Vexora::Registry.modules.size + 4, tools.size
+    assert_equal Vexora::Registry.modules.size + 6, tools.size
     assert_includes names, "secrets"
     assert_includes names, "wordpress"
     assert_includes names, "all"
     assert_includes names, "report"
     assert_includes names, "list_modules"
+    assert_includes names, "search_modules"
     assert_includes names, "module_info"
     assert_includes names, "run_module"
+    assert_includes names, "run_modules"
     assert_includes names, "console"
   end
 
@@ -96,6 +98,32 @@ class McpServerTest < Minitest::Test
     assert_equal Vexora::Registry.modules.size, payload["count"]
     assert(payload["modules"].any? { |mod| mod["name"] == "secrets" && !mod["mitre"].empty? })
     refute result["isError"]
+  end
+
+  def test_search_modules_filters_by_keyword_mitre_and_limit
+    keyword = exchange(INITIALIZE, call_tool(2, "search_modules", "query" => "grafana")).last["result"]
+    payload = keyword["structuredContent"]
+
+    refute keyword["isError"]
+    assert_includes payload["modules"].map { |mod| mod["name"] }, "grafana"
+    assert_equal payload["count"], payload["modules"].size
+    assert(payload["modules"].all? { |mod| mod.key?("required_options") && mod.key?("option_names") })
+
+    mitre = exchange(INITIALIZE, call_tool(3, "search_modules", "mitre" => "T1046")).last["result"]
+    mitre_payload = mitre["structuredContent"]
+    assert_includes mitre_payload["modules"].map { |mod| mod["name"] }, "exposed_services"
+    assert(mitre_payload["modules"].all? do |mod|
+      mod["mitre"].any? { |technique| technique["id"] == "T1046" }
+    end)
+
+    limited = exchange(INITIALIZE, call_tool(4, "search_modules", "query" => "recon", "limit" => 2)).last["result"]
+    limited_payload = limited["structuredContent"]
+    assert_operator limited_payload["count"], :<=, 2
+    assert_operator limited_payload["total"], :>=, limited_payload["count"]
+
+    empty = exchange(INITIALIZE, call_tool(5, "search_modules", "query" => "no-such-module-xyz")).last["result"]
+    assert_equal 0, empty["structuredContent"]["count"]
+    assert_empty empty["structuredContent"]["modules"]
   end
 
   def test_accepts_a_vexora_prefixed_tool_alias
@@ -134,6 +162,52 @@ class McpServerTest < Minitest::Test
       refute result["isError"]
       assert result["structuredContent"]["findings"].any?
     end
+  end
+
+  def test_run_modules_batch_merges_shared_and_per_module_options
+    FakeServer.serve("/" => { body: "<html></html>", headers: { "Set-Cookie" => "sid=abc; Path=/" } }) do |fake|
+      message = call_tool(
+        2, "run_modules",
+        "options" => { "TARGET" => fake.url },
+        "modules" => [
+          { "module" => "security_headers" },
+          { "module" => "cookies", "options" => { "TARGET" => fake.url } }
+        ]
+      )
+      result = exchange(INITIALIZE, message).last["result"]
+      payload = result["structuredContent"]
+
+      refute result["isError"]
+      assert_equal 2, payload["count"]
+      assert_equal 2, payload["succeeded"]
+      assert_equal 0, payload["failed"]
+      assert_equal(%w[security_headers cookies], payload["results"].map { |entry| entry["module"] })
+      assert(payload["results"].all? { |entry| entry["ok"] && entry["result"]["findings"].any? })
+    end
+  end
+
+  def test_run_modules_batch_reports_per_module_failures
+    message = call_tool(
+      2, "run_modules",
+      "options" => {},
+      "modules" => [
+        { "module" => "security_headers" },
+        { "module" => "does_not_exist" }
+      ]
+    )
+    result = exchange(INITIALIZE, message).last["result"]
+    payload = result["structuredContent"]
+
+    refute result["isError"]
+    assert_equal 2, payload["count"]
+    assert_equal 0, payload["succeeded"]
+    assert_equal 2, payload["failed"]
+    assert_includes payload["results"][0]["error"], "Missing required option"
+    assert_includes payload["results"][1]["error"], "Unknown module"
+
+    invalid = exchange(INITIALIZE, call_tool(3, "run_modules", "modules" => [])).last["result"]
+    assert invalid["isError"]
+    assert_includes invalid["content"].first["text"], "non-empty array"
   end
 
   def test_missing_required_options_are_tool_errors
@@ -177,20 +251,54 @@ class McpServerTest < Minitest::Test
   def test_resources_list_and_read
     responses = exchange(INITIALIZE, request(2, "resources/list"))
     resources = responses.last.dig("result", "resources")
+    uris = resources.map { |resource| resource["uri"] }
 
-    assert_includes resources.map { |resource| resource["uri"] }, "vexora://mitre"
+    assert_includes uris, "vexora://mitre"
+    assert_includes uris, "vexora://version"
+    assert_includes uris, "vexora://changelog"
 
     read = exchange(INITIALIZE, request(3, "resources/read", "uri" => "vexora://mitre")).last
     text = read.dig("result", "contents", 0, "text")
 
     assert_includes text, "T1592.002"
     assert_includes text, "modules"
+
+    version = exchange(INITIALIZE, request(4, "resources/read", "uri" => "vexora://version")).last
+    assert_equal Vexora::VERSION, JSON.parse(version.dig("result", "contents", 0, "text"))["version"]
+
+    changelog = exchange(INITIALIZE, request(5, "resources/read", "uri" => "vexora://changelog")).last
+    assert_includes changelog.dig("result", "contents", 0, "text"), "Changelog"
+  end
+
+  def test_resource_templates_and_template_reads
+    templates = exchange(INITIALIZE, request(2, "resources/templates/list")).last.dig("result", "resourceTemplates")
+    assert_equal(%w[vexora://modules/{module} vexora://mitre/{technique}],
+                 templates.map { |template| template["uriTemplate"] })
+
+    module_read = exchange(INITIALIZE, request(3, "resources/read", "uri" => "vexora://modules/cookies")).last
+    payload = JSON.parse(module_read.dig("result", "contents", 0, "text"))
+    assert_equal "cookies", payload["name"]
+    assert_includes payload["options"].map { |option| option["name"] }, "TARGET"
+
+    technique_read = exchange(INITIALIZE, request(4, "resources/read", "uri" => "vexora://mitre/T1539")).last
+    technique = JSON.parse(technique_read.dig("result", "contents", 0, "text"))
+    assert_equal "T1539", technique["id"]
+    assert_includes technique["modules"], "cookies"
+    assert_equal "Steal Web Session Cookie", technique["name"]
+
+    missing_module = exchange(INITIALIZE, request(5, "resources/read", "uri" => "vexora://modules/nope")).last
+    assert_equal(-32_602, missing_module.dig("error", "code"))
+
+    missing_technique = exchange(INITIALIZE, request(6, "resources/read", "uri" => "vexora://mitre/T9999")).last
+    assert_equal(-32_602, missing_technique.dig("error", "code"))
   end
 
   def test_prompts_list_and_get
     prompts = exchange(INITIALIZE, request(2, "prompts/list")).last.dig("result", "prompts")
+    names = prompts.map { |prompt| prompt["name"] }
 
     assert_equal "authorized_recon", prompts.first["name"]
+    assert_equal %w[authorized_recon web_recon exposed_panels_recon local_radio_recon], names
 
     response = exchange(
       INITIALIZE,
@@ -200,6 +308,24 @@ class McpServerTest < Minitest::Test
 
     assert_includes text, "example.com"
     assert_includes text, "authorized"
+
+    web = exchange(
+      INITIALIZE,
+      request(4, "prompts/get", "name" => "web_recon", "arguments" => { "target" => "web.example.com" })
+    ).last
+    assert_includes web.dig("result", "messages", 0, "content", "text"), "web.example.com"
+
+    radio = exchange(
+      INITIALIZE,
+      request(5, "prompts/get", "name" => "local_radio_recon", "arguments" => { "interface" => "en0" })
+    ).last
+    radio_text = radio.dig("result", "messages", 0, "content", "text")
+    assert_includes radio_text, "en0"
+    assert_includes radio_text, "wifi"
+    assert_includes radio_text, "bluetooth"
+
+    unknown = exchange(INITIALIZE, request(6, "prompts/get", "name" => "nope")).last
+    assert_equal(-32_602, unknown.dig("error", "code"))
   end
 
   def test_unknown_method_and_unknown_tool

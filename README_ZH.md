@@ -21,7 +21,7 @@
 - **9 大类 84 个侦察模块**：覆盖被动 DOM/脚本/密钥采集、响应头审计、主动路径/VCS 元数据/备份文件探测、网络/TLS/DNS 与局域网服务发现（mDNS、SSDP、SSH、MQTT）、公开情报源查询（crt.sh、Wayback、RDAP、Shodan、Censys、NVD）、平台枚举（GitHub、GitLab、WordPress、AWS、Azure、Jenkins、Datadog、Docker）、暴露的管理面板与服务（Spring Boot Actuator、Grafana、Kibana、Prometheus、QuestDB、Kubernetes Dashboard 及常见端口服务扫描）、本机 Wi-Fi/蓝牙无线电资产盘点及全量聚合器。
 - **Metasploit 风格控制台 + 脚本化 CLI**：支持 `use` / `set` / `run` 交互式操作，也支持 `vexora -x "..."` 一行命令串联执行与 `vexora -r recon.rc` 资源脚本批量运行。
 - **内建 MITRE ATT&CK 映射**：统一维护 31 项 ATT&CK 技术编号、名称与战术（[`lib/Vexora/mitre.rb`](lib/Vexora/mitre.rb)），自动附加到每个模块输出及单条发现中。
-- **可被 LLM 直接调用（`vexora-mcp`）**：内置零依赖 MCP stdio 服务端，暴露 **88 个工具**（全部 84 个模块 + 4 个辅助工具，带 `ToolAnnotations` 与 `structuredContent`）、3 个只读 Resources 与 1 个预设 Prompt，开箱接入 Claude Code、Claude Desktop、Cursor、Trae、OpenCode、VS Code/Copilot、Windsurf、Cline、Roo Code 与 Zed。
+- **可被 LLM 直接调用（`vexora-mcp`）**：内置零依赖 MCP stdio 服务端，暴露 **90 个工具**（全部 84 个模块 + 6 个辅助工具，带 `ToolAnnotations` 与 `structuredContent`）、5 个只读 Resources、2 个资源模板与 4 个引导 Prompt，开箱接入 Claude Code、Claude Desktop、Cursor、Trae、OpenCode、VS Code/Copilot、Windsurf、Cline、Roo Code 与 Zed。
 - **高信噪比与安全护栏**：密钥与敏感 JWT 声明在输出前自动脱敏；主动探测使用无害金丝雀标记（`recon-tool-canary.example`）；路径枚举先做软 404 校准抑制误报；需要 API Key 的模块缺少凭据时明确报错而非静默返回空结果。
 - **留痕日志与终端友好**：`all` 模块实时打印进度并将完整 JSON 结果写入 `out/{timestamp}_{target}.log`；交互终端启用 ANSI 语法高亮，管道重定向或设置 `NO_COLOR=1` 时自动切换纯文本。
 
@@ -517,7 +517,9 @@ claude mcp list
 | 你对模型说 | 模型自动调用 |
 | --- | --- |
 | 列出 Vexora 可用模块及其 MITRE 映射 | `list_modules` |
+| 搜索与暴露面板或 MITRE `T1046` 相关的模块 | `search_modules`（`query="panel"`、`mitre="T1046"`） |
 | 对 `https://example.com` 做技术指纹识别与安全头审计 | `tech_fingerprint`、`security_headers` |
+| 使用共享目标一次批量运行安全头、Cookie 与密钥检测 | `run_modules`（`modules=[...]`、`options={"TARGET": ...}`） |
 | 扫描授权测试环境页面及脚本中的泄露密钥 | `secrets` |
 | 评估自建 GitLab 暴露面、`.git` 与 CI 配置 | `gitlab`、`gitlab_api`、`gitlab_ci`、`dot_git` |
 | 跑一组定向模块并保存详细日志 | `all`（`ONLY="secrets,security_headers,wordpress"`） |
@@ -534,9 +536,10 @@ printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"l
 | 类型 | 名称 / URI | 用途 |
 | --- | --- | --- |
 | **模块工具（84）** | `<module>`（如 `secrets`、`wordpress`、`github`、`all`） | 每个侦察模块对应一个带强类型 Schema 的工具（同时兼容 `vexora_<module>` 别名） |
-| **辅助工具（4）** | `list_modules`、`module_info`、`run_module`、`console` | 模块目录查询、选项与 ATT&CK 详情、动态调度与脚本化控制台执行 |
-| **只读资源（3）** | `vexora://modules`、`vexora://mitre`、`vexora://readme` | 完整模块目录 JSON、MITRE ATT&CK 映射表与 README 文档 |
-| **预设提示词（1）** | `authorized_recon` | 授权侦察任务的安全起步提示词模板 |
+| **辅助工具（6）** | `list_modules`、`search_modules`、`module_info`、`run_module`、`run_modules`、`console` | 模块目录查询与关键词/MITRE 搜索、选项与 ATT&CK 详情、单个/批量调度、脚本化控制台执行 |
+| **只读资源（5）** | `vexora://modules`、`vexora://mitre`、`vexora://readme`、`vexora://version`、`vexora://changelog` | 完整模块目录 JSON、MITRE ATT&CK 映射表、README、版本信息与更新日志 |
+| **资源模板（2）** | `vexora://modules/{module}`、`vexora://mitre/{technique}` | 单模块选项/MITRE 摘要与单个 ATT&CK 技术及其关联模块 |
+| **预设提示词（4）** | `authorized_recon`、`web_recon`、`exposed_panels_recon`、`local_radio_recon` | 授权起步、Web 侦察、暴露面板/服务检查与本机无线电盘点工作流 |
 
 协议约定：
 

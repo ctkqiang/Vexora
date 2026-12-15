@@ -20,7 +20,7 @@
 - **84 modular scanners across 9 categories**: passive DOM/script/secret harvesting, HTTP security headers, bounded active probing (VCS metadata, backup files, sensitive paths), TLS/DNS and LAN service discovery (mDNS, SSDP, SSH, MQTT), public threat-intel enrichment (crt.sh, Wayback, RDAP, Shodan, Censys, NVD), platform fingerprinting (GitHub, GitLab, WordPress, AWS, Azure, Jenkins, Datadog, Docker), exposed admin panels and services (Spring Boot Actuator, Grafana, Kibana, Prometheus, QuestDB, Kubernetes Dashboard, port/service scan), local Wi-Fi/Bluetooth radio inventory, and full-run aggregators.
 - **Metasploit-style console & scriptable CLI**: drive modules interactively with `use` / `set` / `run`, chain one-liners with `vexora -x "..."`, or automate engagements from resource scripts with `vexora -r recon.rc`.
 - **Built-in MITRE ATT&CK mapping**: 31 ATT&CK techniques in a single source of truth (`lib/Vexora/mitre.rb`), automatically attached to every module result and individual finding with resolved names and tactics.
-- **Callable by LLMs (`vexora-mcp`)**: ships a dependency-free MCP stdio server exposing **88 tools** (all 84 modules + 4 utility tools with `ToolAnnotations` and `structuredContent`), 3 read-only Resources, and a preset Prompt — plug straight into Claude Code, Claude Desktop, Cursor, Trae, OpenCode, VS Code/Copilot, Windsurf, Cline, Roo Code, or Zed.
+- **Callable by LLMs (`vexora-mcp`)**: ships a dependency-free MCP stdio server exposing **90 tools** (all 84 modules + 6 utility tools with `ToolAnnotations` and `structuredContent`), 5 read-only Resources, 2 resource templates, and 4 guided Prompts — plug straight into Claude Code, Claude Desktop, Cursor, Trae, OpenCode, VS Code/Copilot, Windsurf, Cline, Roo Code, or Zed.
 - **Safe & high-signal by design**: credentials and sensitive JWT claims are automatically redacted before output; active probes use non-destructive canaries (`recon-tool-canary.example`); path probing calibrates against soft-404 catch-alls; API-key modules fail loudly rather than silently returning empty results.
 - **Paper trail & clean terminal ergonomics**: `all` streams per-module progress and writes a verbose JSON log to `out/{timestamp}_{target}.log`; ANSI colour is enabled on TTYs and automatically falls back to plain text on pipes or when `NO_COLOR` is set.
 
@@ -656,7 +656,9 @@ Once connected, describe the authorized target in natural language and let the m
 | You say | The model calls |
 | --- | --- |
 | List available recon modules and their MITRE techniques | `list_modules` |
+| Find modules related to exposed panels or MITRE `T1046` | `search_modules` (`query="panel"`, `mitre="T1046"`) |
 | Fingerprint technologies and check security headers on `https://example.com` | `tech_fingerprint`, `security_headers` |
+| Run headers, cookies and secrets checks in one shared-target batch | `run_modules` (`modules=[...]`, `options={"TARGET": ...}`) |
 | Scan the page and scripts for leaked tokens on this staging target | `secrets` |
 | Audit our self-hosted GitLab surface and exposed `.git` / CI files | `gitlab`, `gitlab_api`, `gitlab_ci`, `dot_git` |
 | Run a focused multi-module sweep and save a verbose log | `all` (`ONLY="secrets,security_headers,wordpress"`) |
@@ -673,9 +675,10 @@ printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"l
 | Kind | Name / URI | Purpose |
 | --- | --- | --- |
 | **Tools (84)** | `<module>` (e.g. `secrets`, `wordpress`, `github`, `all`) | One typed tool per Vexora module (`vexora_<module>` aliases also accepted) |
-| **Utility tools (4)** | `list_modules`, `module_info`, `run_module`, `console` | Catalogue discovery, option inspection, dynamic dispatch, and scripted console execution |
-| **Resources (3)** | `vexora://modules`, `vexora://mitre`, `vexora://readme` | Read-only JSON module catalogue, complete MITRE ATT&CK map, and README |
-| **Prompt (1)** | `authorized_recon` | Safe starting prompt template for authorized engagements |
+| **Utility tools (6)** | `list_modules`, `search_modules`, `module_info`, `run_module`, `run_modules`, `console` | Catalogue discovery and keyword/MITRE search, option inspection, single/batched dispatch, and scripted console execution |
+| **Resources (5)** | `vexora://modules`, `vexora://mitre`, `vexora://readme`, `vexora://version`, `vexora://changelog` | Read-only JSON module catalogue, complete MITRE ATT&CK map, README, version, and changelog |
+| **Resource templates (2)** | `vexora://modules/{module}`, `vexora://mitre/{technique}` | Per-module options/MITRE summary and per-technique metadata with mapped modules |
+| **Prompts (4)** | `authorized_recon`, `web_recon`, `exposed_panels_recon`, `local_radio_recon` | Guided workflows for authorization, web recon, exposed panels/services, and local radio inventory |
 
 Conventions:
 

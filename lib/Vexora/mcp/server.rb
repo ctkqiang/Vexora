@@ -17,13 +17,16 @@ module Vexora
       PROTOCOL_VERSIONS = %w[2024-11-05 2025-03-26 2025-06-18 2025-11-25].freeze
       DEFAULT_PROTOCOL = "2025-06-18"
       README_PATH = File.expand_path("../../../README.md", __dir__)
+      CHANGELOG_PATH = File.expand_path("../../../CHANGELOG.md", __dir__)
       INSTRUCTIONS = <<~TEXT.strip
         Vexora is a modular reconnaissance toolkit for authorized security testing.
         Only scan systems you own or have explicit written permission to assess.
-        Start with list_modules or module_info, then call a module tool with TARGET.
-        Every tool returns JSON with a module-level `mitre` mapping; findings may
-        also carry per-finding MITRE ATT&CK techniques. Use the `all` or `report`
-        tool for aggregate runs, and `console` for scripted console sessions.
+        Use search_modules or list_modules to find modules and module_info for options,
+        then call a module tool with TARGET. Use run_module or run_modules for generic
+        single or batched runs, and console for scripted sessions. Every tool returns
+        JSON with a module-level `mitre` mapping; findings may also carry per-finding
+        MITRE ATT&CK techniques. Read resources for the module/MITRE catalog and use
+        prompts for guided, authorized workflows.
       TEXT
 
       def initialize(input: $stdin, output: $stdout, registry: Vexora::Registry, capture_stdout: true)
@@ -64,10 +67,10 @@ module Vexora
         when "tools/list" then result_response(id, { tools: @tools.tools })
         when "tools/call" then result_response(id, call_tool(params))
         when "resources/list" then result_response(id, { resources: resources })
-        when "resources/templates/list" then result_response(id, { resourceTemplates: [] })
+        when "resources/templates/list" then result_response(id, { resourceTemplates: resource_templates })
         when "resources/read" then read_resource_response(id, params)
         when "prompts/list" then result_response(id, { prompts: prompts })
-        when "prompts/get" then result_response(id, prompt_result(params))
+        when "prompts/get" then prompt_response(id, params)
         when "logging/setLevel" then result_response(id, {})
         else error_response(id, -32_601, "Method not found: #{method}")
         end
@@ -106,10 +109,14 @@ module Vexora
         case name
         when "list_modules"
           tool_result(@tools.list_modules_payload)
+        when "search_modules"
+          search_modules_result(arguments)
         when "module_info"
           module_info_result(arguments)
         when "run_module"
           run_named_module(arguments["module"], arguments["options"])
+        when "run_modules"
+          run_modules_result(arguments)
         when "console"
           console_result(arguments["script"])
         else
@@ -118,6 +125,18 @@ module Vexora
 
           run_klass(klass, arguments)
         end
+      end
+
+      def search_modules_result(arguments)
+        limit = arguments["limit"]
+        limit = limit.is_a?(Integer) ? limit : limit.to_s.to_i
+        limit = nil if limit <= 0
+        payload = @tools.search_modules_payload(
+          query: arguments["query"],
+          mitre: arguments["mitre"],
+          limit: limit
+        )
+        tool_result(payload)
       end
 
       def module_info_result(arguments)
@@ -137,6 +156,13 @@ module Vexora
       end
 
       def run_klass(klass, arguments)
+        outcome = execute_klass(klass, arguments)
+        return tool_error(outcome[:error]) if outcome[:error]
+
+        tool_result(outcome[:result], is_error: outcome[:is_error])
+      end
+
+      def execute_klass(klass, arguments)
         mod = klass.new
         arguments.each do |name, value|
           next if value.nil?
@@ -147,13 +173,45 @@ module Vexora
 
         result = with_stdout_captured { mod.run }
         result = Vexora::Mitre.attach(result, klass.module_name)
-        is_error = result.is_a?(Hash) && result[:error]
-
-        tool_result(result, is_error: is_error)
+        { result: result, is_error: result.is_a?(Hash) && result[:error] }
       rescue Vexora::Error => e
-        tool_error(e.message)
+        { error: e.message }
       rescue StandardError => e
-        tool_error("#{e.class}: #{e.message}")
+        { error: "#{e.class}: #{e.message}" }
+      end
+
+      def run_modules_result(arguments)
+        entries = arguments["modules"]
+        return tool_error("modules must be a non-empty array") unless entries.is_a?(Array) && !entries.empty?
+
+        shared = arguments["options"].is_a?(Hash) ? arguments["options"] : {}
+        results = entries.map { |entry| run_batch_entry(entry, shared) }
+        succeeded = results.count { |entry| entry[:ok] }
+
+        tool_result({
+                      count: results.size,
+                      succeeded: succeeded,
+                      failed: results.size - succeeded,
+                      results: results
+                    })
+      end
+
+      def run_batch_entry(entry, shared)
+        unless entry.is_a?(Hash)
+          return { module: nil, ok: false, error: "Each module entry must be an object with a module name" }
+        end
+
+        name = entry["module"].to_s
+        klass = @registry.find(name)
+        return { module: name, ok: false, error: "Unknown module: #{name}" } unless klass
+
+        per_module = entry["options"].is_a?(Hash) ? entry["options"] : {}
+        outcome = execute_klass(klass, shared.merge(per_module))
+        if outcome[:error]
+          { module: klass.module_name, ok: false, error: outcome[:error] }
+        else
+          { module: klass.module_name, ok: !outcome[:is_error], result: outcome[:result] }
+        end
       end
 
       def normalize_value(name, value)
@@ -223,6 +281,35 @@ module Vexora
             name: "Vexora README",
             description: "Usage, module catalogue and examples.",
             mimeType: "text/markdown"
+          },
+          {
+            uri: "vexora://version",
+            name: "Vexora version",
+            description: "Server name and version as JSON.",
+            mimeType: "application/json"
+          },
+          {
+            uri: "vexora://changelog",
+            name: "Vexora changelog",
+            description: "Release history and notable changes.",
+            mimeType: "text/markdown"
+          }
+        ]
+      end
+
+      def resource_templates
+        [
+          {
+            uriTemplate: "vexora://modules/{module}",
+            name: "Vexora module details",
+            description: "Options, defaults and MITRE mapping for one module, as JSON.",
+            mimeType: "application/json"
+          },
+          {
+            uriTemplate: "vexora://mitre/{technique}",
+            name: "Vexora MITRE technique",
+            description: "Technique metadata and the modules mapped to it, as JSON.",
+            mimeType: "application/json"
           }
         ]
       end
@@ -243,6 +330,31 @@ module Vexora
         when "vexora://readme"
           text = File.exist?(README_PATH) ? File.read(README_PATH) : "README not found at #{README_PATH}"
           result_response(id, resource_content(uri, "text/markdown", text))
+        when "vexora://version"
+          payload = { name: "Vexora", version: Vexora::VERSION }
+          result_response(id, resource_content(uri, "application/json", payload))
+        when "vexora://changelog"
+          text = File.exist?(CHANGELOG_PATH) ? File.read(CHANGELOG_PATH) : "CHANGELOG not found at #{CHANGELOG_PATH}"
+          result_response(id, resource_content(uri, "text/markdown", text))
+        when %r{\Avexora://modules/([^/]+)\z}
+          module_name = Regexp.last_match(1)
+          klass = @registry.find(module_name)
+          return error_response(id, -32_602, "Unknown resource: #{uri}") unless klass
+
+          result_response(id, resource_content(uri, "application/json", @tools.module_summary(klass)))
+        when %r{\Avexora://mitre/([^/]+)\z}
+          technique_id = Regexp.last_match(1).to_s.upcase
+          technique = Vexora::Mitre::TECHNIQUES[technique_id]
+          return error_response(id, -32_602, "Unknown resource: #{uri}") unless technique
+
+          modules = Vexora::Mitre::MODULE_TECHNIQUES.select { |_name, ids| ids.include?(technique_id) }.keys.sort
+          payload = {
+            id: technique_id,
+            name: technique[:name],
+            tactic: technique[:tactic],
+            modules: modules
+          }
+          result_response(id, resource_content(uri, "application/json", payload))
         else
           error_response(id, -32_602, "Unknown resource: #{uri}")
         end
@@ -275,24 +387,106 @@ module Vexora
                 required: true
               }
             ]
+          },
+          {
+            name: "web_recon",
+            title: "Web application reconnaissance",
+            description: "Plan a web-focused Vexora workflow covering fingerprinting, headers, " \
+                         "secrets, APIs and exposed files.",
+            arguments: [
+              {
+                name: "target",
+                description: "Authorized target URL",
+                required: true
+              }
+            ]
+          },
+          {
+            name: "exposed_panels_recon",
+            title: "Exposed panels and services review",
+            description: "Plan checks for exposed admin panels, Actuator, Grafana, QuestDB, " \
+                         "Kubernetes, Prometheus and common services.",
+            arguments: [
+              {
+                name: "target",
+                description: "Authorized target URL or host",
+                required: true
+              }
+            ]
+          },
+          {
+            name: "local_radio_recon",
+            title: "Local Wi-Fi and Bluetooth inventory",
+            description: "Plan a read-only local radio inventory on an authorized machine.",
+            arguments: [
+              {
+                name: "interface",
+                description: "Local interface or scope label (e.g. en0, hci0, local)",
+                required: true
+              }
+            ]
           }
         ]
       end
 
-      def prompt_result(params)
-        target = params.dig("arguments", "target").to_s
-        target = "(target not supplied)" if target.empty?
+      def prompt_response(id, params)
+        payload = prompt_result(params)
+        return error_response(id, -32_602, "Unknown prompt: #{params["name"]}") unless payload
 
+        result_response(id, payload)
+      end
+
+      def prompt_result(params)
+        name = params["name"].to_s
+        args = params["arguments"].is_a?(Hash) ? params["arguments"] : {}
+        target = args["target"].to_s
+        target = "(target not supplied)" if target.empty?
+        interface = args["interface"].to_s
+        interface = "(interface not supplied)" if interface.empty?
+
+        case name
+        when "authorized_recon"
+          prompt_payload(
+            "Authorized reconnaissance plan",
+            "Only proceed if you are authorized to test #{target}. " \
+            "Use list_modules to choose tools, run non-invasive modules first, " \
+            "then summarize findings, MITRE ATT&CK techniques and evidence."
+          )
+        when "web_recon"
+          prompt_payload(
+            "Web reconnaissance plan",
+            "Only proceed if you are authorized to test #{target}. " \
+            "Start with tech_fingerprint, security_headers, cookies and secrets, then check endpoints, " \
+            "swagger, open_redirect, vcs_dirs and backup_files. Use search_modules to confirm options, " \
+            "run checks with run_modules or individual tools, and summarize findings with MITRE ATT&CK mapping."
+          )
+        when "exposed_panels_recon"
+          prompt_payload(
+            "Exposed panels and services plan",
+            "Only proceed if you are authorized to test #{target}. " \
+            "Check exposed_services, spring_actuator, grafana, kibana, prometheus, questdb, k8s_dashboard, " \
+            "docker, swagger, jenkins, vcs_dirs and backup_files. Prefer read-only checks, avoid mutating " \
+            "endpoints, and summarize exposed surfaces, unauthenticated APIs and remediation guidance."
+          )
+        when "local_radio_recon"
+          prompt_payload(
+            "Local radio inventory plan",
+            "Only inventory radios on a machine you are authorized to assess. " \
+            "Use wifi with TARGET=#{interface} and bluetooth with TARGET=#{interface} (or default/hci0). " \
+            "Summarize nearby Wi-Fi risks, adapter discoverability and pairing state without changing settings."
+          )
+        end
+      end
+
+      def prompt_payload(description, text)
         {
-          description: "Authorized reconnaissance plan",
+          description: description,
           messages: [
             {
               role: "user",
               content: {
                 type: "text",
-                text: "Only proceed if you are authorized to test #{target}. " \
-                      "Use list_modules to choose tools, run non-invasive modules first, " \
-                      "then summarize findings, MITRE ATT&CK techniques and evidence."
+                text: text
               }
             }
           ]
