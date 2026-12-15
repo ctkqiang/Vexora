@@ -83,7 +83,7 @@ class DockerScannerTest < Minitest::Test
       finding = scan[:findings].first
       assert_equal "docker_api_unauthenticated", finding[:type]
       assert_equal "high", finding[:severity]
-      assert_equal ["T1046", "T1592.002"], scan[:mitre].map { |technique| technique[:id] }
+      assert_equal(["T1046", "T1592.002"], scan[:mitre].map { |technique| technique[:id] })
     end
   end
 

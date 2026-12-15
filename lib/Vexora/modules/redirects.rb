@@ -15,12 +15,11 @@ module Vexora
       option "TIMEOUT", description: "Per-request timeout in seconds", default: 10
 
       def run
-        result = Vexora::Redirects::Scanner.new(
+        Vexora::Redirects::Scanner.new(
           self["TARGET"],
           max_hops: self["MAX_HOPS"].to_i,
           timeout: self["TIMEOUT"].to_i
         ).scan
-        result
       end
     end
   end

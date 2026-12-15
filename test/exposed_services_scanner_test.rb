@@ -19,7 +19,7 @@ class ExposedServicesScannerTest < Minitest::Test
       finding = scan[:findings].first
       assert_equal "admin_service_exposed", finding[:type]
       assert_equal "medium", finding[:severity]
-      assert_equal ["T1046"], scan[:mitre].map { |technique| technique[:id] }
+      assert_equal(["T1046"], scan[:mitre].map { |technique| technique[:id] })
     end
   end
 
@@ -37,7 +37,7 @@ class ExposedServicesScannerTest < Minitest::Test
 
     services = { port => { service: "redis", protocol: :redis } }
     scan = Vexora::ExposedServices::Scanner.new("127.0.0.1", ports: [port], timeout: 1,
-                                                services: services).scan
+                                                             services: services).scan
 
     assert_equal 1, scan[:open_port_count]
     service = scan[:services].first

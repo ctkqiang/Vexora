@@ -11,7 +11,7 @@ module Vexora
     # Sends unicast mDNS queries to a host on the local link, enumerates
     # advertised service types, and resolves service instances (SRV/TXT/A).
     class Scanner
-      MITRE = ["T1016", "T1046"].freeze
+      MITRE = %w[T1016 T1046].freeze
       SERVICE_ENUM = "_services._dns-sd._udp.local"
       MAX_SERVICE_TYPES = 12
       SENSITIVE_SERVICES = %w[
@@ -34,17 +34,17 @@ module Vexora
         service_types = service_types_from(records)
 
         finalize({
-          target: @target,
-          host: host,
-          port: @port,
-          responded: !records.empty?,
-          service_types: service_types,
-          services: build_services(service_types, records),
-          records_seen: records.size,
-          findings: [],
-          summary: {},
-          mitre: Vexora::Mitre.techniques(MITRE)
-        })
+                   target: @target,
+                   host: host,
+                   port: @port,
+                   responded: !records.empty?,
+                   service_types: service_types,
+                   services: build_services(service_types, records),
+                   records_seen: records.size,
+                   findings: [],
+                   summary: {},
+                   mitre: Vexora::Mitre.techniques(MITRE)
+                 })
       rescue StandardError => e
         { target: @target, error: "mDNS query failed: #{e.message}" }
       ensure
@@ -134,9 +134,10 @@ module Vexora
         txt = records.find { |record| record[:type] == "TXT" && record[:name] == instance }
         host = srv && srv[:data] && srv[:data][:target]
         port = srv && srv[:data] && srv[:data][:port]
-        addresses = records.select do |record|
+        address_records = records.select do |record|
           host && %w[A AAAA].include?(record[:type]) && record[:name] == host
-        end.map { |record| record[:data] }.uniq
+        end
+        addresses = address_records.map { |record| record[:data] }.uniq
 
         {
           type: type,

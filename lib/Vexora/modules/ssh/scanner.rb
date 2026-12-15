@@ -187,7 +187,7 @@ module Vexora
         weak_kex = kex[:kex_algorithms] & WEAK_KEX
         unless weak_kex.empty?
           findings << finding("weak_kex_algorithms", "medium",
-                              "SSH server offers legacy key-exchange algorithms: #{weak_kex.join(', ')}",
+                              "SSH server offers legacy key-exchange algorithms: #{weak_kex.join(", ")}",
                               algorithms: weak_kex)
         end
 
@@ -195,7 +195,7 @@ module Vexora
         weak_ciphers = ciphers & WEAK_CIPHERS
         unless weak_ciphers.empty?
           findings << finding("weak_cipher_algorithms", "medium",
-                              "SSH server offers legacy ciphers: #{weak_ciphers.join(', ')}",
+                              "SSH server offers legacy ciphers: #{weak_ciphers.join(", ")}",
                               algorithms: weak_ciphers)
         end
 
@@ -203,7 +203,7 @@ module Vexora
         weak_macs = macs & WEAK_MACS
         unless weak_macs.empty?
           findings << finding("weak_mac_algorithms", "low",
-                              "SSH server offers legacy MAC algorithms: #{weak_macs.join(', ')}",
+                              "SSH server offers legacy MAC algorithms: #{weak_macs.join(", ")}",
                               algorithms: weak_macs)
         end
 
@@ -211,7 +211,7 @@ module Vexora
         unless weak_host_keys.empty?
           severity = weak_host_keys.include?("ssh-dss") ? "medium" : "low"
           findings << finding("weak_host_key_algorithms", severity,
-                              "SSH server offers legacy host-key algorithms: #{weak_host_keys.join(', ')}",
+                              "SSH server offers legacy host-key algorithms: #{weak_host_keys.join(", ")}",
                               algorithms: weak_host_keys)
         end
 

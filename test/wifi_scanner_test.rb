@@ -4,12 +4,12 @@ require_relative "test_helper"
 
 class WifiScannerTest < Minitest::Test
   AIRPORT_SAMPLE = <<~TEXT
-                            SSID BSSID             RSSI CHANNEL HT CC SECURITY (auth/unicast/group)
-                    OpenCafe 00:aa:bb:cc:dd:ee -70  11      N  US NONE
-                    OpenCafe 66:aa:bb:cc:dd:ee -45  1       Y  US WPA2(PSK/AES/AES)
-                     WepGuest 00:aa:bb:cc:dd:ef -72  6       Y  US WEP
-                   LegacyWiFi 00:aa:bb:cc:dd:f0 -60  36      Y  US WPA(PSK/TKIP/TKIP)
-                    HomeWPA2 00:11:22:33:44:55 -50  36,+1   Y  CN WPA2(PSK/AES/AES)
+             SSID BSSID             RSSI CHANNEL HT CC SECURITY (auth/unicast/group)
+     OpenCafe 00:aa:bb:cc:dd:ee -70  11      N  US NONE
+     OpenCafe 66:aa:bb:cc:dd:ee -45  1       Y  US WPA2(PSK/AES/AES)
+      WepGuest 00:aa:bb:cc:dd:ef -72  6       Y  US WEP
+    LegacyWiFi 00:aa:bb:cc:dd:f0 -60  36      Y  US WPA(PSK/TKIP/TKIP)
+     HomeWPA2 00:11:22:33:44:55 -50  36,+1   Y  CN WPA2(PSK/AES/AES)
   TEXT
 
   NMCLI_SAMPLE = <<~TEXT
@@ -132,7 +132,7 @@ class WifiScannerTest < Minitest::Test
     assert_includes types, "wep_wifi_network"
     assert_includes types, "legacy_wpa_network"
     assert_includes types, "suspicious_ssid_duplicate"
-    assert_equal ["T1016", "T1590"], scan[:mitre].map { |technique| technique[:id] }
+    assert_equal(%w[T1016 T1590], scan[:mitre].map { |technique| technique[:id] })
   end
 
   def test_scanner_falls_back_to_system_profiler

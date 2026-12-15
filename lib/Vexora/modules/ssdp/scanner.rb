@@ -151,7 +151,7 @@ module Vexora
       def parse_description(xml)
         text = xml.to_s
         DESCRIPTION_TAGS.each_with_object({}) do |(tag, key), description|
-          match = text.match(/<#{tag}[^>]*>(.*?)<\/#{tag}>/mi)
+          match = text.match(%r{<#{tag}[^>]*>(.*?)</#{tag}>}mi)
           next unless match
 
           description[key] = unescape(match[1].to_s.strip)
@@ -169,19 +169,19 @@ module Vexora
           label = description[:friendly_name] || device[:st] || device[:location] || "UPnP device"
           gateway = [device[:st], description[:device_type]].compact.any? { |value| value.match?(GATEWAY_PATTERN) }
 
-          if gateway
-            findings << finding(
-              "upnp_internet_gateway", "medium",
-              "UPnP Internet Gateway Device exposed: #{label}",
-              device: label, location: device[:location], usn: device[:usn]
-            )
-          else
-            findings << finding(
-              "upnp_device_exposed", "low",
-              "UPnP device exposed: #{label}",
-              device: label, location: device[:location], usn: device[:usn]
-            )
-          end
+          findings << if gateway
+                        finding(
+                          "upnp_internet_gateway", "medium",
+                          "UPnP Internet Gateway Device exposed: #{label}",
+                          device: label, location: device[:location], usn: device[:usn]
+                        )
+                      else
+                        finding(
+                          "upnp_device_exposed", "low",
+                          "UPnP device exposed: #{label}",
+                          device: label, location: device[:location], usn: device[:usn]
+                        )
+                      end
         end
       end
 

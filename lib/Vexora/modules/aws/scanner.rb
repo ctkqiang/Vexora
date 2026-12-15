@@ -7,7 +7,7 @@ module Vexora
     # Extracts S3 bucket references from the page and its scripts, probes each
     # bucket for public listing, and inventories CloudFront distributions.
     class Scanner
-      MITRE = ["T1530", "T1596"].freeze
+      MITRE = %w[T1530 T1596].freeze
       BUCKET_PATTERNS = [
         %r{https?://([a-z0-9][a-z0-9.-]{1,61}[a-z0-9])\.s3(?:[.-][a-z0-9-]+)*\.amazonaws\.com}i,
         %r{https?://s3(?:[.-][a-z0-9-]+)*\.amazonaws\.com/([a-z0-9][a-z0-9.-]{1,61}[a-z0-9])}i,

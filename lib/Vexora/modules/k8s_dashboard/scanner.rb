@@ -53,11 +53,9 @@ module Vexora
         elsif api_accessible
           endpoints = []
           endpoints << "/api/v1/me" if me_probe[:status] == 200 && me_probe[:json].is_a?(Hash)
-          if settings_probe[:status] == 200 && settings_probe[:json].is_a?(Hash)
-            endpoints << "/api/v1/settings/global"
-          end
+          endpoints << "/api/v1/settings/global" if settings_probe[:status] == 200 && settings_probe[:json].is_a?(Hash)
           findings << finding("k8s_dashboard_api_accessible", "medium",
-                              "Kubernetes Dashboard API answers without authentication: #{endpoints.join(', ')}",
+                              "Kubernetes Dashboard API answers without authentication: #{endpoints.join(", ")}",
                               endpoints: endpoints)
         end
 

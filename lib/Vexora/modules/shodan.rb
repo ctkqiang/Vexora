@@ -14,11 +14,10 @@ module Vexora
       option "API_KEY", description: "Shodan API key (defaults to SHODAN_API_KEY)", default: nil
 
       def run
-        result = Vexora::Shodan::Scanner.new(
+        Vexora::Shodan::Scanner.new(
           self["TARGET"],
           api_key: blank_to_nil(self["API_KEY"])
         ).scan
-        result
       end
 
       private

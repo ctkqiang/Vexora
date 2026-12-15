@@ -171,7 +171,7 @@ module Vexora
     # suspicious security configurations. No frame injection or association is
     # attempted.
     class Scanner
-      MITRE = ["T1016", "T1590"].freeze
+      MITRE = %w[T1016 T1590].freeze
       LOCAL_TARGET = /\A(?:(?:en|wl|wlan|wlp|eth|wifi|wi-fi|airport)\w*|local|default|auto)\z/i.freeze
       AIRPORT_PATH = "/System/Library/PrivateFrameworks/Apple80211.framework/Versions/Current/Resources/airport"
 
@@ -237,22 +237,22 @@ module Vexora
         case @platform
         when "macos" then collect_macos
         when "linux" then collect_linux
-        else [ [], nil, "Wi-Fi scanning is supported on macOS and Linux only (detected #{@platform})" ]
+        else [[], nil, "Wi-Fi scanning is supported on macOS and Linux only (detected #{@platform})"]
         end
       end
 
       def collect_macos
         errors = []
         airport_result = run([AIRPORT_PATH, "-s"])
-        if airport_result && airport_result.success?
+        if airport_result&.success?
           networks = Parser.airport(airport_result.stdout)
           return [networks, "airport", nil] unless networks.empty?
-        else
-          errors << airport_result.stderr.to_s.strip if airport_result
+        elsif airport_result
+          errors << airport_result.stderr.to_s.strip
         end
 
         profiler_result = run(["system_profiler", "SPAirPortDataType", "-json"])
-        if profiler_result && profiler_result.success?
+        if profiler_result&.success?
           networks = Parser.system_profiler(profiler_result.stdout)
           return [networks, "system_profiler", nil] unless networks.empty?
         elsif profiler_result
@@ -261,14 +261,14 @@ module Vexora
 
         message = errors.reject(&:empty?).uniq.join("; ")
         message = "No Wi-Fi networks were returned (check Location Services permission on macOS)" if message.empty?
-        [ [], nil, "Failed to scan Wi-Fi networks: #{message}" ]
+        [[], nil, "Failed to scan Wi-Fi networks: #{message}"]
       end
 
       def collect_linux
         errors = []
         nmcli_result = run(["nmcli", "-t", "-f", "IN-USE,SSID,BSSID,CHAN,SIGNAL,SECURITY",
                             "device", "wifi", "list", "--rescan", "yes"])
-        if nmcli_result && nmcli_result.success?
+        if nmcli_result&.success?
           networks = Parser.nmcli(nmcli_result.stdout)
           return [networks, "nmcli", nil] unless networks.empty?
         elsif nmcli_result
@@ -278,7 +278,7 @@ module Vexora
         interface = iw_interface
         if interface
           iw_result = run(["iw", "dev", interface, "scan"])
-          if iw_result && iw_result.success?
+          if iw_result&.success?
             networks = Parser.iw(iw_result.stdout)
             return [networks, "iw", nil] unless networks.empty?
           elsif iw_result
@@ -288,14 +288,14 @@ module Vexora
 
         message = errors.reject(&:empty?).uniq.join("; ")
         message = "nmcli and iw are unavailable or returned no networks" if message.empty?
-        [ [], nil, "Failed to scan Wi-Fi networks: #{message}" ]
+        [[], nil, "Failed to scan Wi-Fi networks: #{message}"]
       end
 
       def iw_interface
         return @target if @target.match?(/\A(?:wl|wlan|wlp|en)\w*\z/i)
 
-        result = run(["iw", "dev"])
-        return nil unless result && result.success?
+        result = run(%w[iw dev])
+        return nil unless result&.success?
 
         result.stdout[/\A\s*Interface\s+(\S+)/, 1]
       rescue StandardError

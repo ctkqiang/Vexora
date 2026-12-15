@@ -31,7 +31,7 @@ class JenkinsScannerTest < Minitest::Test
 
       assert result[:jenkins]
       assert_equal "2.440.1", result[:version]
-      assert_equal ["deploy"], result[:jobs].map { |job| job[:name] }
+      assert_equal(["deploy"], result[:jobs].map { |job| job[:name] })
       assert_includes types, "jenkins_detected"
       assert_includes types, "jenkins_version_disclosed"
       assert_includes types, "jenkins_unauthenticated_api"

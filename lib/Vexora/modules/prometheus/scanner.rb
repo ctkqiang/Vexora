@@ -52,33 +52,31 @@ module Vexora
         end
 
         findings = []
-        if detected
-          findings << finding("prometheus_detected", "low", "Prometheus detected", final_url: final_url)
-        end
+        findings << finding("prometheus_detected", "low", "Prometheus detected", final_url: final_url) if detected
         if version
           findings << finding("prometheus_version_disclosed", "low",
                               "Prometheus version #{version} is disclosed via buildinfo", version: version)
         end
         unless config_yaml.empty?
-          if secrets_in_config
-            findings << finding("prometheus_config_secrets_exposed", "high",
+          findings << if secrets_in_config
+                        finding("prometheus_config_secrets_exposed", "high",
                                 "Prometheus /api/v1/status/config exposes scrape configuration " \
                                 "containing credential-like keys",
                                 config_bytes: config_yaml.bytesize, jobs: config_jobs,
                                 secrets_in_config: true)
-          else
-            findings << finding("prometheus_config_exposed", "medium",
+                      else
+                        finding("prometheus_config_exposed", "medium",
                                 "Prometheus /api/v1/status/config exposes the scrape configuration",
                                 config_bytes: config_yaml.bytesize, jobs: config_jobs,
                                 secrets_in_config: false)
-          end
+                      end
         end
         if active_target_count
           findings << finding("prometheus_targets_exposed", "medium",
                               "Prometheus /api/v1/targets exposes #{active_target_count} active target(s)",
                               active_target_count: active_target_count, jobs: target_jobs)
         end
-        if rule_group_count && rule_group_count.positive?
+        if rule_group_count&.positive?
           findings << finding("prometheus_rules_exposed", "low",
                               "Prometheus /api/v1/rules exposes #{rule_group_count} rule group(s)",
                               rule_group_count: rule_group_count)

@@ -105,7 +105,7 @@ module Vexora
 
       def nameservers(parsed)
         Array(parsed["nameservers"]).map { |server| server["ldhName"] || server["unicodeName"] }.compact
-                                   .map(&:to_s).uniq
+                                    .map(&:to_s).uniq
       end
 
       def registrar_name(parsed)

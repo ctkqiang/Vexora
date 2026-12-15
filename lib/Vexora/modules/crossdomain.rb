@@ -23,12 +23,10 @@ module Vexora
              default: 10
 
       def run
-        result = Vexora::Crossdomain::Scanner.new(
+        Vexora::Crossdomain::Scanner.new(
           self["TARGET"],
           timeout: self["TIMEOUT"].to_i
         ).scan
-
-        result
       end
     end
   end

@@ -37,8 +37,7 @@ module Vexora
           scan_scripts: truthy?(self["SCAN_SCRIPTS"])
         )
 
-        result = scanner.scan
-        result
+        scanner.scan
       end
 
       private

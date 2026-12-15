@@ -7,7 +7,7 @@ module Vexora
     # Extracts Azure storage and hosting references from the page and its
     # scripts, then probes blob containers for public listing.
     class Scanner
-      MITRE = ["T1530", "T1596"].freeze
+      MITRE = %w[T1530 T1596].freeze
       BLOB = %r{https?://([a-z0-9]{3,24})\.blob\.core\.windows\.net/([a-zA-Z0-9-]{3,63})}i.freeze
       APP_SERVICE = %r{https?://([a-z0-9-]+)\.azurewebsites\.net}i.freeze
       CLOUDAPP = %r{https?://([a-z0-9-]+)\.cloudapp\.azure\.com}i.freeze

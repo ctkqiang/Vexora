@@ -79,8 +79,11 @@ module Vexora
           path: path,
           status: status,
           bytes: response.body.to_s.bytesize,
-          description: exposed ? "Exposed #{vcs.tr('_', ' ')} metadata at #{path}" :
-                                 "Version-control metadata exists but is protected at #{path}",
+          description: if exposed
+                         "Exposed #{vcs.tr("_", " ")} metadata at #{path}"
+                       else
+                         "Version-control metadata exists but is protected at #{path}"
+                       end,
           mitre: Vexora::Mitre.techniques(MITRE)
         }
       end

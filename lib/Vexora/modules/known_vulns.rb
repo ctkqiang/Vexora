@@ -16,13 +16,12 @@ module Vexora
       option "TIMEOUT", description: "Per-request timeout in seconds", default: 15
 
       def run
-        result = Vexora::KnownVulns::Scanner.new(
+        Vexora::KnownVulns::Scanner.new(
           self["TARGET"],
           max_products: self["MAX_PRODUCTS"].to_i,
           per_product: self["PER_PRODUCT"].to_i,
           timeout: self["TIMEOUT"].to_i
         ).scan
-        result
       end
     end
   end

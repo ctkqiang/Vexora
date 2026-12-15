@@ -47,7 +47,7 @@ class KibanaScannerTest < Minitest::Test
       assert_includes types, "kibana_version_disclosed"
       assert_includes types, "kibana_spaces_exposed"
       assert_includes types, "kibana_saved_objects_exposed"
-      assert_equal ["T1046", "T1592.002", "T1213"], scan[:mitre].map { |technique| technique[:id] }
+      assert_equal(["T1046", "T1592.002", "T1213"], scan[:mitre].map { |technique| technique[:id] })
     end
   end
 
@@ -71,8 +71,8 @@ class KibanaScannerTest < Minitest::Test
       assert scan[:authentication_required]
       refute scan[:spaces_exposed]
       refute scan[:saved_objects_exposed]
-      assert_equal %w[kibana_detected kibana_version_disclosed],
-                   scan[:findings].map { |finding| finding[:type] }
+      assert_equal(%w[kibana_detected kibana_version_disclosed],
+                   scan[:findings].map { |finding| finding[:type] })
     end
   end
 

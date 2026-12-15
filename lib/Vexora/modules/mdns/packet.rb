@@ -122,9 +122,9 @@ module Vexora
         when 33
           return nil if rdata.bytesize < 7
 
-          _priority, weight, port = rdata[0, 6].unpack("n3")
+          priority, weight, port = rdata[0, 6].unpack("n3")
           target, = decode_name(data, offset + 6)
-          { priority: _priority, weight: weight, port: port, target: normalize(target) }
+          { priority: priority, weight: weight, port: port, target: normalize(target) }
         when 16
           decode_txt(rdata)
         end

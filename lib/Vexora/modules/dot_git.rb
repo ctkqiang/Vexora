@@ -14,8 +14,7 @@ module Vexora
       option "TIMEOUT", description: "Per-request timeout in seconds", default: 10
 
       def run
-        result = Vexora::DotGit::Scanner.new(self["TARGET"], timeout: self["TIMEOUT"].to_i).scan
-        result
+        Vexora::DotGit::Scanner.new(self["TARGET"], timeout: self["TIMEOUT"].to_i).scan
       end
     end
   end

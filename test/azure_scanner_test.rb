@@ -30,7 +30,7 @@ class AzureScannerTest < Minitest::Test
 
     assert_equal 2, result[:summary][:containers]
     assert_equal 1, result[:summary][:public_containers]
-    assert_equal ["public-assets"], result[:findings].map { |entry| entry[:container] }
+    assert_equal(["public-assets"], result[:findings].map { |entry| entry[:container] })
     assert_equal "high", finding[:severity]
     assert_equal ["acme"], result[:app_services]
     assert_equal ["acme-app"], result[:cloudapp]

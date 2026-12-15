@@ -210,7 +210,7 @@ module Vexora
 
       def scan_macos
         result = run(["system_profiler", "SPBluetoothDataType", "-json"])
-        return failure("Failed to read Bluetooth state", result) unless result && result.success?
+        return failure("Failed to read Bluetooth state", result) unless result&.success?
 
         parsed = Parser.system_profiler(result.stdout)
         if parsed[:adapters].empty? && result.stdout.to_s.strip.empty?
@@ -221,13 +221,13 @@ module Vexora
       end
 
       def scan_linux
-        show_result = run(["bluetoothctl", "show"])
-        return failure("Failed to read Bluetooth state", show_result) unless show_result && show_result.success?
+        show_result = run(%w[bluetoothctl show])
+        return failure("Failed to read Bluetooth state", show_result) unless show_result&.success?
 
-        devices_result = run(["bluetoothctl", "devices"])
-        devices_text = devices_result && devices_result.success? ? devices_result.stdout : ""
-        connected_result = run(["bluetoothctl", "devices", "Connected"])
-        connected_text = connected_result && connected_result.success? ? connected_result.stdout : nil
+        devices_result = run(%w[bluetoothctl devices])
+        devices_text = devices_result&.success? ? devices_result.stdout : ""
+        connected_result = run(%w[bluetoothctl devices Connected])
+        connected_text = connected_result&.success? ? connected_result.stdout : nil
 
         parsed = Parser.bluetoothctl(show_result.stdout, devices_text, connected_text)
         if parsed[:adapters].empty?

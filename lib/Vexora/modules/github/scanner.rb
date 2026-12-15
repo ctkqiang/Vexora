@@ -32,7 +32,7 @@ module Vexora
 
       def parse_target
         value = @target.sub(%r{\Ahttps?://}i, "")
-        value = value.sub(/\A(?:www\.)?github\.com\//i, "")
+        value = value.sub(%r{\A(?:www\.)?github\.com/}i, "")
         value = value.sub(%r{\Aapi\.github\.com/(?:orgs|users)/}i, "")
         value = value.sub(%r{\Aapi\.github\.com/repos/}i, "")
         parts = value.split("/").reject(&:empty?)

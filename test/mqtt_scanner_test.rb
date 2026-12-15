@@ -49,9 +49,9 @@ class MqttScannerTest < Minitest::Test
       assert scan[:accepted]
       assert_equal 0, scan[:return_code]
       assert_equal "Connection Accepted", scan[:return_message]
-      assert_equal ["mqtt_anonymous_access"], scan[:findings].map { |finding| finding[:type] }
+      assert_equal(["mqtt_anonymous_access"], scan[:findings].map { |finding| finding[:type] })
       assert_equal "high", scan[:findings].first[:severity]
-      assert_equal ["T1046", "T1592.002"], scan[:mitre].map { |technique| technique[:id] }
+      assert_equal(["T1046", "T1592.002"], scan[:mitre].map { |technique| technique[:id] })
 
       header, body = received.first
       assert_equal 0x10, header.getbyte(0)

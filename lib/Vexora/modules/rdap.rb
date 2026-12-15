@@ -22,12 +22,10 @@ module Vexora
              default: 10
 
       def run
-        result = Vexora::Rdap::Scanner.new(
+        Vexora::Rdap::Scanner.new(
           self["TARGET"],
           timeout: self["TIMEOUT"].to_i
         ).scan
-
-        result
       end
     end
   end

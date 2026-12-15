@@ -62,14 +62,14 @@ class MitreTest < Minitest::Test
   def test_aggregator_mapping_covers_every_module_technique
     expected = Vexora::Mitre::MODULE_TECHNIQUES.values.flatten.uniq.sort
 
-    assert_equal expected, Vexora::Mitre.for_module("all").map { |technique| technique[:id] }
-    assert_equal expected, Vexora::Mitre.for_module("report").map { |technique| technique[:id] }
+    assert_equal(expected, Vexora::Mitre.for_module("all").map { |technique| technique[:id] })
+    assert_equal(expected, Vexora::Mitre.for_module("report").map { |technique| technique[:id] })
   end
 
   def test_attach_adds_a_module_mapping
     result = Vexora::Mitre.attach({ findings: [] }, "cookies")
 
-    assert_equal ["T1539"], result[:mitre].map { |technique| technique[:id] }
+    assert_equal(["T1539"], result[:mitre].map { |technique| technique[:id] })
     assert_equal "Steal Web Session Cookie", result[:mitre].first[:name]
   end
 
@@ -97,7 +97,7 @@ class MitreTest < Minitest::Test
       mapped = Vexora::Mitre::MODULE_TECHNIQUES.fetch(name, [])
       missing = ids - mapped
 
-      assert_empty missing, "#{name} scanner ids missing from MODULE_TECHNIQUES: #{missing.join(', ')}"
+      assert_empty missing, "#{name} scanner ids missing from MODULE_TECHNIQUES: #{missing.join(", ")}"
     end
   end
 end

@@ -16,13 +16,12 @@ module Vexora
       option "TIMEOUT", description: "Per-request timeout in seconds", default: 10
 
       def run
-        result = Vexora::Crawler::Scanner.new(
+        Vexora::Crawler::Scanner.new(
           self["TARGET"],
           max_pages: self["MAX_PAGES"].to_i,
           max_depth: self["MAX_DEPTH"].to_i,
           timeout: self["TIMEOUT"].to_i
         ).scan
-        result
       end
     end
   end

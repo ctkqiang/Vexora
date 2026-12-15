@@ -799,7 +799,7 @@ make binaries                     # or: bash script/build-binaries.sh dist
 - **`.github/workflows/ci.yml`** runs on pushes, pull requests and manual dispatch:
   - Tests Ruby **2.6–4.0** on `ubuntu-latest` plus Ruby 4.0 on `macos-15` and `windows-2025`.
   - Runs `make check`, `make mcp-test`, and builds/tests the RubyGem plus both universal binaries.
-  - Uploads `gem` and `universal-binaries` workflow artifacts; RuboCop runs as an advisory job.
+  - Uploads `gem` and `universal-binaries` workflow artifacts; RuboCop lints the full tree.
 - **`.github/workflows/release.yml`** runs on tags `v*` (and manually for artifact builds only):
   - Verifies the tag matches `Vexora::VERSION` in `lib/Vexora/version.rb`, runs the test suite and builds all artifacts.
   - Pushes `Vexora-<version>.gem` to RubyGems when the `RUBYGEMS_API_KEY` repository secret is configured (skips with a notice otherwise).
@@ -807,7 +807,7 @@ make binaries                     # or: bash script/build-binaries.sh dist
 
 ### GitLab CI
 
-- **`.gitlab-ci.yml`** provides `test` (Ruby 4.0 + 3.3), advisory `lint`, `build:gem`, `build:binaries`, and a tag-only `release:gem` job.
+- **`.gitlab-ci.yml`** provides `test` (Ruby 4.0 + 3.3), `lint` (RuboCop 1.93.0), `build:gem`, `build:binaries`, and a tag-only `release:gem` job.
 - `release:gem` validates that the tag matches `Vexora::VERSION`, pushes to RubyGems when the `RUBYGEMS_API_KEY` CI/CD variable is set, uploads the gem + universal binaries + `SHA256SUMS` to the GitLab Generic Package Registry, and creates a GitLab Release linking those assets.
 
 ### Cutting a release

@@ -25,7 +25,7 @@ class McpServerTest < Minitest::Test
   end
 
   def exchange(*messages)
-    server(messages.map { |message| JSON.generate(message) }.join("\n") + "\n")
+    server(messages.map { |message| JSON.generate(message) }.join("\n").concat("\n"))
   end
 
   def request(id, method, params = {})
@@ -94,7 +94,7 @@ class McpServerTest < Minitest::Test
     payload = result["structuredContent"]
 
     assert_equal Vexora::Registry.modules.size, payload["count"]
-    assert payload["modules"].any? { |mod| mod["name"] == "secrets" && !mod["mitre"].empty? }
+    assert(payload["modules"].any? { |mod| mod["name"] == "secrets" && !mod["mitre"].empty? })
     refute result["isError"]
   end
 
@@ -111,7 +111,7 @@ class McpServerTest < Minitest::Test
 
     assert_equal "cookies", payload["name"]
     assert_includes payload["options"].map { |option| option["name"] }, "TARGET"
-    assert_equal ["T1539"], payload["mitre"].map { |technique| technique["id"] }
+    assert_equal(["T1539"], payload["mitre"].map { |technique| technique["id"] })
   end
 
   def test_runs_a_module_tool_end_to_end
@@ -128,7 +128,7 @@ class McpServerTest < Minitest::Test
   def test_generic_run_module_tool
     FakeServer.serve("/" => { body: "<html></html>" }) do |fake|
       message = call_tool(2, "run_module", "module" => "security_headers",
-                                          "options" => { "TARGET" => fake.url })
+                                           "options" => { "TARGET" => fake.url })
       result = exchange(INITIALIZE, message).last["result"]
 
       refute result["isError"]
@@ -216,8 +216,7 @@ class McpServerTest < Minitest::Test
     assert_equal(-32_700, parse_error["code"])
 
     responses = server(
-      JSON.generate(INITIALIZE) + "\n" +
-      JSON.generate("jsonrpc" => "2.0", "method" => "notifications/initialized") + "\n"
+      "#{JSON.generate(INITIALIZE)}\n#{JSON.generate("jsonrpc" => "2.0", "method" => "notifications/initialized")}\n"
     )
 
     assert_equal 1, responses.size

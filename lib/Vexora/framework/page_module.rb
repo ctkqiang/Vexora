@@ -16,8 +16,7 @@ module Vexora
       end
 
       def run
-        result = scanner_class.new(self["TARGET"], **scanner_options).scan
-        result
+        scanner_class.new(self["TARGET"], **scanner_options).scan
       end
     end
 

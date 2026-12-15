@@ -33,6 +33,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Removed `cgi` and `base64` stdlib requires so the suite runs cleanly on Ruby 4.0 Bundler-isolated installs (use `URI` encoding, `pack`/`unpack`, and a local HTML entity unescaper instead).
+- Autocorrected RuboCop offenses across the codebase and pinned RuboCop 1.93.0 in CI so the lint job passes cleanly.
 
 ## [0.1.0] - 2026-12-10
 

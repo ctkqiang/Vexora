@@ -30,14 +30,12 @@ module Vexora
              default: 10
 
       def run
-        result = Vexora::Sitemap::Scanner.new(
+        Vexora::Sitemap::Scanner.new(
           self["TARGET"],
           max_sitemaps: self["MAX_SITEMAPS"].to_i,
           max_urls: self["MAX_URLS"].to_i,
           timeout: self["TIMEOUT"].to_i
         ).scan
-
-        result
       end
     end
   end

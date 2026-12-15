@@ -60,7 +60,7 @@ module Vexora
       when "help", "?" then cmd_help
       when "exit", "quit" then :exit
       else
-        @output.puts "#{@theme.red('✖')} Unknown command: #{command}. Type 'help' for a list of commands."
+        @output.puts "#{@theme.red("✖")} Unknown command: #{command}. Type 'help' for a list of commands."
       end
     end
 
@@ -73,18 +73,18 @@ module Vexora
 
       [
         @theme.gray("╭#{border}╮"),
-        "#{@theme.gray('│')} #{@theme.bold_cyan(name)} #{@theme.gray('│')}",
-        "#{@theme.gray('│')} #{@theme.dim(subtitle)} #{@theme.gray('│')}",
+        "#{@theme.gray("│")} #{@theme.bold_cyan(name)} #{@theme.gray("│")}",
+        "#{@theme.gray("│")} #{@theme.dim(subtitle)} #{@theme.gray("│")}",
         @theme.gray("╰#{border}╯")
       ].join("\n")
     end
 
     def prompt
       if @current
-        "#{@theme.bold_cyan('vexora')} #{@theme.gray('(')}#{@theme.yellow(@current.name)}" \
-          "#{@theme.gray(')')} #{@theme.magenta('❯')} "
+        "#{@theme.bold_cyan("vexora")} #{@theme.gray("(")}#{@theme.yellow(@current.name)}" \
+          "#{@theme.gray(")")} #{@theme.magenta("❯")} "
       else
-        "#{@theme.bold_cyan('vexora')} #{@theme.magenta('❯')} "
+        "#{@theme.bold_cyan("vexora")} #{@theme.magenta("❯")} "
       end
     end
 
@@ -93,10 +93,10 @@ module Vexora
       return @output.puts "Usage: use <module>" if name.empty?
 
       klass = Registry.find(name)
-      return @output.puts "#{@theme.red('✖')} Unknown module: #{name}. Type 'show modules'." unless klass
+      return @output.puts "#{@theme.red("✖")} Unknown module: #{name}. Type 'show modules'." unless klass
 
       @current = klass.new
-      @output.puts "#{@theme.green('✔')} Using #{@theme.bold(klass.module_name)}"
+      @output.puts "#{@theme.green("✔")} Using #{@theme.bold(klass.module_name)}"
     end
 
     def cmd_set(line)
@@ -105,7 +105,7 @@ module Vexora
 
       with_module do
         @current.set(match[1], match[2])
-        @output.puts "#{@theme.bold(match[1].upcase)} #{@theme.gray('=>')} #{match[2]}"
+        @output.puts "#{@theme.bold(match[1].upcase)} #{@theme.gray("=>")} #{match[2]}"
       end
     end
 
@@ -115,7 +115,7 @@ module Vexora
 
       with_module do
         @current.unset(name)
-        @output.puts "#{@theme.bold(name.upcase)} #{@theme.gray('=>')} #{@theme.dim('(unset)')}"
+        @output.puts "#{@theme.bold(name.upcase)} #{@theme.gray("=>")} #{@theme.dim("(unset)")}"
       end
     end
 
@@ -138,17 +138,17 @@ module Vexora
 
     def cmd_back
       if @current
-        @output.puts "#{@theme.green('✔')} Back to top level."
+        @output.puts "#{@theme.green("✔")} Back to top level."
         @current = nil
       else
-        @output.puts "#{@theme.gray('•')} Already at top level."
+        @output.puts "#{@theme.gray("•")} Already at top level."
       end
     end
 
     def cmd_help
       @output.puts <<~HELP
-        #{@theme.bold_white('Commands')}
-        #{@theme.gray('─' * 58)}
+        #{@theme.bold_white("Commands")}
+        #{@theme.gray("─" * 58)}
           show modules              List available tool modules
           use <module>              Select a module
           show options              Show the selected module's options
@@ -165,8 +165,8 @@ module Vexora
       modules = Registry.modules
 
       @output.puts
-      @output.puts "  #{@theme.bold_white('Modules')} #{@theme.gray("(#{modules.size})")}"
-      @output.puts "  #{@theme.gray('─' * 78)}"
+      @output.puts "  #{@theme.bold_white("Modules")} #{@theme.gray("(#{modules.size})")}"
+      @output.puts "  #{@theme.gray("─" * 78)}"
       modules.each do |klass|
         @output.puts "  #{@theme.cyan(klass.module_name.ljust(20))} #{@theme.gray(klass.description)}"
       end
@@ -176,8 +176,8 @@ module Vexora
     def show_options
       with_module do
         @output.puts
-        @output.puts "  #{@theme.bold_white('Module options')} #{@theme.gray("(#{@current.name})")}"
-        @output.puts "  #{@theme.gray('─' * 88)}"
+        @output.puts "  #{@theme.bold_white("Module options")} #{@theme.gray("(#{@current.name})")}"
+        @output.puts "  #{@theme.gray("─" * 88)}"
         @output.puts "  #{@theme.gray(header_row)}"
 
         @current.options.each do |option|
@@ -196,12 +196,12 @@ module Vexora
     end
 
     def header_row
-      "#{'Name'.ljust(18)}#{'Current Setting'.ljust(22)}#{'Required'.ljust(10)}Description"
+      "#{"Name".ljust(18)}#{"Current Setting".ljust(22)}#{"Required".ljust(10)}Description"
     end
 
     def render(result)
       if result.is_a?(Hash) && result[:error]
-        @output.puts "#{@theme.red('[-]')} #{@theme.red(result[:error])}"
+        @output.puts "#{@theme.red("[-]")} #{@theme.red(result[:error])}"
       else
         @output.puts highlight_json(JSON.pretty_generate(result))
       end
@@ -231,13 +231,13 @@ module Vexora
 
     def with_module
       unless @current
-        @output.puts "#{@theme.yellow('•')} No module selected. Use 'use <module>' first."
+        @output.puts "#{@theme.yellow("•")} No module selected. Use 'use <module>' first."
         return
       end
 
       yield
     rescue Vexora::Error => e
-      @output.puts "#{@theme.red('[-]')} #{e.message}"
+      @output.puts "#{@theme.red("[-]")} #{e.message}"
     end
 
     def color_enabled?

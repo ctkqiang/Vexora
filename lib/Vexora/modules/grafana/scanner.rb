@@ -68,9 +68,7 @@ module Vexora
                         parse_json(users_response.body.to_s).is_a?(Array)
 
         findings = []
-        if detected
-          findings << finding("grafana_detected", "low", "Grafana detected", final_url: final_url)
-        end
+        findings << finding("grafana_detected", "low", "Grafana detected", final_url: final_url) if detected
         if version
           findings << finding("grafana_version_disclosed", "low",
                               "Grafana version #{version} is disclosed via /api/health", version: version)

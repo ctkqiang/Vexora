@@ -44,7 +44,7 @@ class SpringActuatorScannerTest < Minitest::Test
       assert_includes types, "spring_actuator_heapdump_exposed"
       assert_includes types, "spring_actuator_jolokia_exposed"
       assert_includes scan[:protected], "/actuator/mappings"
-      assert_equal ["T1592.002", "T1213", "T1552.001"], scan[:mitre].map { |technique| technique[:id] }
+      assert_equal(["T1592.002", "T1213", "T1552.001"], scan[:mitre].map { |technique| technique[:id] })
 
       assert(server.requests.none? { |path| path.include?("shutdown") || path.include?("restart") })
     end

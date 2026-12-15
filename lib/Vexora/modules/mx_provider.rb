@@ -12,8 +12,7 @@ module Vexora
 
       option "TARGET", description: "Domain to query", required: true
       def run
-        result = Vexora::MxProvider::Scanner.new(Vexora::HTTP.host(self["TARGET"])).scan
-        result
+        Vexora::MxProvider::Scanner.new(Vexora::HTTP.host(self["TARGET"])).scan
       end
     end
   end

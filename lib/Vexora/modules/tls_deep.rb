@@ -15,12 +15,11 @@ module Vexora
       option "TIMEOUT", description: "Connection timeout in seconds", default: 5
 
       def run
-        result = Vexora::TlsDeep::Scanner.new(
+        Vexora::TlsDeep::Scanner.new(
           self["TARGET"],
           port: blank_to_nil(self["PORT"]),
           timeout: self["TIMEOUT"].to_i
         ).scan
-        result
       end
 
       private

@@ -21,7 +21,7 @@ class VcsDirsScannerTest < Minitest::Test
       assert_equal "high", by_path["/.hg/requires"][:severity]
       assert_equal "medium", by_path["/CVS/Entries"][:severity]
       assert_equal "vcs_metadata_protected", by_path["/CVS/Entries"][:type]
-      assert_equal ["T1595.003", "T1552.001", "T1213"], scan[:mitre].map { |technique| technique[:id] }
+      assert_equal(["T1595.003", "T1552.001", "T1213"], scan[:mitre].map { |technique| technique[:id] })
     end
   end
 
@@ -37,6 +37,6 @@ class VcsDirsScannerTest < Minitest::Test
     scan = Vexora::VcsDirs::Scanner.new("https://example.com", http: http, timeout: 2).scan
 
     assert scan[:soft404]
-    assert_equal ["/.hg/requires"], scan[:findings].map { |finding| finding[:path] }
+    assert_equal(["/.hg/requires"], scan[:findings].map { |finding| finding[:path] })
   end
 end

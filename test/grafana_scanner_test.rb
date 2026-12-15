@@ -44,7 +44,7 @@ class GrafanaScannerTest < Minitest::Test
       assert_includes types, "grafana_version_disclosed"
       assert_includes types, "grafana_anonymous_access"
       assert_includes types, "grafana_datasources_exposed"
-      assert_equal ["T1046", "T1592.002", "T1213"], scan[:mitre].map { |technique| technique[:id] }
+      assert_equal(["T1046", "T1592.002", "T1213"], scan[:mitre].map { |technique| technique[:id] })
     end
   end
 
@@ -64,8 +64,8 @@ class GrafanaScannerTest < Minitest::Test
 
       assert scan[:grafana]
       refute scan[:anonymous_access]
-      assert_equal %w[grafana_detected grafana_version_disclosed],
-                   scan[:findings].map { |finding| finding[:type] }
+      assert_equal(%w[grafana_detected grafana_version_disclosed],
+                   scan[:findings].map { |finding| finding[:type] })
     end
   end
 

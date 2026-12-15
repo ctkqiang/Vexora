@@ -14,11 +14,10 @@ module Vexora
       option "TIMEOUT", description: "DNS query timeout in seconds", default: 5
 
       def run
-        result = Vexora::Dnssec::Scanner.new(
+        Vexora::Dnssec::Scanner.new(
           Vexora::HTTP.host(self["TARGET"]),
           timeout: self["TIMEOUT"].to_i
         ).scan
-        result
       end
     end
   end

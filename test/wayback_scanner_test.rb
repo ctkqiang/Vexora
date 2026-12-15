@@ -25,7 +25,7 @@ class WaybackScannerTest < Minitest::Test
     result = scanner("example.com", body: body).scan
 
     assert_equal ["https://example.com/", "https://example.com/a"], result[:urls]
-    assert_equal(["T1593", "T1596"], result[:mitre].map { |m| m[:id] })
+    assert_equal(%w[T1593 T1596], result[:mitre].map { |m| m[:id] })
   end
 
   def test_empty_and_invalid_responses_are_tolerated

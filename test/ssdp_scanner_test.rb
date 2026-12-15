@@ -52,13 +52,13 @@ class SsdpScannerTest < Minitest::Test
       assert_equal "X1", device[:description][:model_name]
       assert_includes scan[:findings].map { |finding| finding[:type] }, "upnp_internet_gateway"
       assert_equal "medium", scan[:findings].first[:severity]
-      assert_equal ["T1046"], scan[:mitre].map { |technique| technique[:id] }
+      assert_equal(["T1046"], scan[:mitre].map { |technique| technique[:id] })
     end
   end
 
   def test_scanner_flags_non_gateway_upnp_device
     response_builder = lambda do |_port|
-      build_response(port: 9_999, st: "urn:schemas-upnp-org:device:MediaServer:1")
+      build_response(port: 9_999, service_type: "urn:schemas-upnp-org:device:MediaServer:1")
     end
 
     with_udp_responder(response_builder) do |port|
@@ -88,14 +88,14 @@ class SsdpScannerTest < Minitest::Test
 
   private
 
-  def build_response(port: 1, st: "urn:schemas-upnp-org:device:InternetGatewayDevice:1")
+  def build_response(port: 1, service_type: "urn:schemas-upnp-org:device:InternetGatewayDevice:1")
     [
       "HTTP/1.1 200 OK",
       "CACHE-CONTROL: max-age=120",
       "LOCATION: http://127.0.0.1:#{port}/desc.xml",
       "SERVER: Linux/5.0 UPnP/1.1 MiniUPnPd/2.1",
-      "ST: #{st}",
-      "USN: uuid:1234::#{st}",
+      "ST: #{service_type}",
+      "USN: uuid:1234::#{service_type}",
       "",
       ""
     ].join("\r\n")

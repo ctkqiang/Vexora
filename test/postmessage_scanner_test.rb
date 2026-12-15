@@ -71,7 +71,7 @@ class PostmessageScannerTest < Minitest::Test
     routes = {
       "/" => { body: '<html><script src="/app.js"></script></html>' },
       "/app.js" => {
-        body: 'window.onmessage = function (event) { handle(event.data); };'
+        body: "window.onmessage = function (event) { handle(event.data); };"
       }
     }
 

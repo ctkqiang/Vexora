@@ -8,7 +8,7 @@ module Vexora
   module Wayback
     # Harvests historical URLs from the Wayback Machine CDX API.
     class Scanner
-      MITRE = ["T1593", "T1596"].freeze
+      MITRE = %w[T1593 T1596].freeze
       ENDPOINT = "http://web.archive.org/cdx/search/cdx"
 
       def initialize(domain, http: Vexora::HTTP, limit: 200)

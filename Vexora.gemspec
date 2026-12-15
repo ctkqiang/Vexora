@@ -30,8 +30,8 @@ Gem::Specification.new do |spec|
     (
       Dir.glob("{lib,exe}/**/*") +
       %w[README.md LICENSE.txt CODE_OF_CONDUCT.md CHANGELOG.md]
-    ).select { |f| File.file?(f) && !f.split("/").any? { |segment| segment.start_with?(".") } }
-      .uniq
+    ).select { |f| File.file?(f) && f.split("/").none? { |segment| segment.start_with?(".") } }
+     .uniq
       .sort
   end
   spec.bindir        = "exe"

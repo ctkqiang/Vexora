@@ -23,8 +23,7 @@ module Vexora
 
       def run
         scanner = Vexora::Datadog::Scanner.new(self["TARGET"], max_redirects: self["MAX_REDIRECTS"].to_i)
-        result = scanner.scan
-        result
+        scanner.scan
       end
     end
   end

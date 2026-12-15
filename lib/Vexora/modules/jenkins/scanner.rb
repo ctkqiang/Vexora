@@ -98,13 +98,11 @@ module Vexora
       def build_findings(headers, detected, probes)
         findings = []
 
-        if detected
-          findings << finding("jenkins_detected", "low", "Jenkins was detected on the target")
-        end
+        findings << finding("jenkins_detected", "low", "Jenkins was detected on the target") if detected
 
         if headers["x-jenkins"]
           findings << finding("jenkins_version_disclosed", "low",
-                              "Jenkins version #{headers['x-jenkins']} is disclosed")
+                              "Jenkins version #{headers["x-jenkins"]} is disclosed")
         end
 
         if probes[:api][:status] == 200 && probes[:api].key?(:jobs)

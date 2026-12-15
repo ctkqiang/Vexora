@@ -15,12 +15,11 @@ module Vexora
       option "LIMIT", description: "Maximum number of hostnames to return", default: 200
 
       def run
-        result = Vexora::PassiveDns::Scanner.new(
+        Vexora::PassiveDns::Scanner.new(
           Vexora::HTTP.host(self["TARGET"]),
           api_key: blank_to_nil(self["API_KEY"]),
           limit: self["LIMIT"].to_i
         ).scan
-        result
       end
 
       private

@@ -15,12 +15,11 @@ module Vexora
       option "API_SECRET", description: "Censys API secret (defaults to CENSYS_API_SECRET)", default: nil
 
       def run
-        result = Vexora::Censys::Scanner.new(
+        Vexora::Censys::Scanner.new(
           self["TARGET"],
           api_id: blank_to_nil(self["API_ID"]),
           api_secret: blank_to_nil(self["API_SECRET"])
         ).scan
-        result
       end
 
       private

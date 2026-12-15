@@ -83,7 +83,7 @@ class MdnsScannerTest < Minitest::Test
     assert_equal ["192.168.1.10"], service[:addresses]
     assert_equal({ "path" => "/", "u" => "admin" }, service[:txt])
     assert_includes scan[:findings].map { |finding| finding[:type] }, "mdns_sensitive_service"
-    assert_equal ["T1016", "T1046"], scan[:mitre].map { |technique| technique[:id] }
+    assert_equal(%w[T1016 T1046], scan[:mitre].map { |technique| technique[:id] })
   ensure
     server&.close
     thread&.kill

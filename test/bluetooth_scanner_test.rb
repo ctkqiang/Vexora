@@ -106,16 +106,17 @@ class BluetoothScannerTest < Minitest::Test
     types = scan[:findings].map { |finding| finding[:type] }
     assert_includes types, "bluetooth_discoverable"
     assert_includes types, "bluetooth_open_for_pairing"
-    assert_equal ["T1016", "T1592.001"], scan[:mitre].map { |technique| technique[:id] }
+    assert_equal(["T1016", "T1592.001"], scan[:mitre].map { |technique| technique[:id] })
   end
 
   def test_scanner_inventories_bluez_on_linux
     runner = lambda do |argv|
-      if argv == ["bluetoothctl", "show"]
+      case argv
+      when %w[bluetoothctl show]
         result(SHOW_SAMPLE)
-      elsif argv == ["bluetoothctl", "devices"]
+      when %w[bluetoothctl devices]
         result(DEVICES_SAMPLE)
-      elsif argv == ["bluetoothctl", "devices", "Connected"]
+      when %w[bluetoothctl devices Connected]
         result(CONNECTED_SAMPLE)
       else
         result("", status: 127)

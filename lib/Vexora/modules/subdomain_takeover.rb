@@ -12,8 +12,7 @@ module Vexora
 
       option "TARGET", description: "Domain or URL to check", required: true
       def run
-        result = Vexora::SubdomainTakeover::Scanner.new(Vexora::HTTP.host(self["TARGET"])).scan
-        result
+        Vexora::SubdomainTakeover::Scanner.new(Vexora::HTTP.host(self["TARGET"])).scan
       end
     end
   end

@@ -14,11 +14,10 @@ module Vexora
       option "TIMEOUT", description: "Per-request timeout in seconds", default: 10
 
       def run
-        result = Vexora::HttpMethods::Scanner.new(
+        Vexora::HttpMethods::Scanner.new(
           self["TARGET"],
           timeout: self["TIMEOUT"].to_i
         ).scan
-        result
       end
     end
   end

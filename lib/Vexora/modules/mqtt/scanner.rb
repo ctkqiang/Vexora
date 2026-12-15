@@ -120,7 +120,7 @@ module Vexora
 
       def parse_connack(response)
         unless response[:header] == 0x20
-          return error_result("Unexpected MQTT response header 0x#{format('%02x', response[:header])}")
+          return error_result("Unexpected MQTT response header 0x#{format("%02x", response[:header])}")
         end
 
         body = response[:body].to_s

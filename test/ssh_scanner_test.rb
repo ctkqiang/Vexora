@@ -80,7 +80,7 @@ class SshScannerTest < Minitest::Test
       weak_kex = scan[:findings].find { |finding| finding[:type] == "weak_kex_algorithms" }
       assert_equal "medium", weak_kex[:severity]
       assert_equal %w[diffie-hellman-group14-sha1 diffie-hellman-group1-sha1], weak_kex[:algorithms]
-      assert_equal ["T1046", "T1592.002"], scan[:mitre].map { |technique| technique[:id] }
+      assert_equal(["T1046", "T1592.002"], scan[:mitre].map { |technique| technique[:id] })
     end
   end
 

@@ -14,11 +14,10 @@ module Vexora
       option "LIMIT", description: "Maximum number of names to return", default: 200
 
       def run
-        result = Vexora::CertTransparency::Scanner.new(
+        Vexora::CertTransparency::Scanner.new(
           Vexora::HTTP.host(self["TARGET"]),
           limit: self["LIMIT"].to_i
         ).scan
-        result
       end
     end
   end

@@ -42,7 +42,7 @@ module Vexora
 
         findings = [
           finding("docker_api_unauthenticated", "high",
-                  "Docker Engine API answers without authentication (version #{version['Version']})")
+                  "Docker Engine API answers without authentication (version #{version["Version"]})")
         ]
 
         {

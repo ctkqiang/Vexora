@@ -23,12 +23,10 @@ module Vexora
              default: 10
 
       def run
-        result = Vexora::SecurityTxt::Scanner.new(
+        Vexora::SecurityTxt::Scanner.new(
           self["TARGET"],
           timeout: self["TIMEOUT"].to_i
         ).scan
-
-        result
       end
     end
   end

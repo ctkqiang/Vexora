@@ -34,7 +34,7 @@ class K8sDashboardScannerTest < Minitest::Test
       assert_includes types, "k8s_dashboard_unauthenticated"
       finding = scan[:findings].find { |entry| entry[:type] == "k8s_dashboard_unauthenticated" }
       assert_equal "high", finding[:severity]
-      assert_equal ["T1046", "T1592.002"], scan[:mitre].map { |technique| technique[:id] }
+      assert_equal(["T1046", "T1592.002"], scan[:mitre].map { |technique| technique[:id] })
     end
   end
 
@@ -51,7 +51,7 @@ class K8sDashboardScannerTest < Minitest::Test
 
       assert scan[:detected]
       assert scan[:authentication_required]
-      assert_equal ["k8s_dashboard_detected"], scan[:findings].map { |finding| finding[:type] }
+      assert_equal(["k8s_dashboard_detected"], scan[:findings].map { |finding| finding[:type] })
       refute_includes scan[:findings].map { |finding| finding[:type] }, "k8s_dashboard_unauthenticated"
     end
   end

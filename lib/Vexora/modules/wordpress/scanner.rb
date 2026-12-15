@@ -13,7 +13,7 @@ module Vexora
       GENERATOR = /<meta[^>]+name=["']generator["'][^>]+content=["']WordPress\s*([0-9.]+)?/i.freeze
       THEME = %r{/wp-content/themes/([a-zA-Z0-9_-]+)}i.freeze
       PLUGIN = %r{/wp-content/plugins/([a-zA-Z0-9_-]+)}i.freeze
-      REST_LINK = /<link[^>]+rel=["']https:\/\/api\.w\.org\/["'][^>]*>/i.freeze
+      REST_LINK = %r{<link[^>]+rel=["']https://api\.w\.org/["'][^>]*>}i.freeze
       AUTHOR_PATH = %r{/author/([a-zA-Z0-9_-]+)/?}i.freeze
       README_VERSION = /Version\s+([0-9][0-9.]*)/i.freeze
 
@@ -146,9 +146,7 @@ module Vexora
       def build_findings(homepage, probes)
         findings = []
 
-        if homepage[:wordpress]
-          findings << finding("wordpress_detected", "low", "WordPress was detected on the target")
-        end
+        findings << finding("wordpress_detected", "low", "WordPress was detected on the target") if homepage[:wordpress]
 
         if homepage[:version]
           findings << finding("wordpress_version", "low", "WordPress version #{homepage[:version]} is disclosed")

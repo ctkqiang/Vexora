@@ -14,11 +14,10 @@ module Vexora
       option "FAVICON_PATH", description: "Path to the favicon", default: "/favicon.ico"
 
       def run
-        result = Vexora::Favicon::Scanner.new(
+        Vexora::Favicon::Scanner.new(
           self["TARGET"],
           path: self["FAVICON_PATH"].to_s
         ).scan
-        result
       end
     end
   end

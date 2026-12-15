@@ -35,11 +35,11 @@ module Vexora
         9090 => { service: "http", protocol: :http, scheme: "http" },
         9200 => { service: "http", protocol: :http, scheme: "http" },
         9300 => { service: "elasticsearch_transport", protocol: :tcp },
-        11211 => { service: "memcached", protocol: :memcached },
-        15672 => { service: "http", protocol: :http, scheme: "http" },
+        11_211 => { service: "memcached", protocol: :memcached },
+        15_672 => { service: "http", protocol: :http, scheme: "http" },
         2375 => { service: "docker", protocol: :http, scheme: "http", path: "/version" },
         2376 => { service: "docker", protocol: :http, scheme: "https", path: "/version" },
-        27017 => { service: "mongodb", protocol: :tcp }
+        27_017 => { service: "mongodb", protocol: :tcp }
       }.freeze
 
       FINGERPRINTS = [
@@ -57,7 +57,7 @@ module Vexora
       ].freeze
 
       DATABASE_SERVICE = /\A(?:redis|memcached|mysql|postgresql|mongodb|amqp|elasticsearch_transport)\z/i.freeze
-      TITLE = /<title[^>]*>(.*?)<\/title>/mi.freeze
+      TITLE = %r{<title[^>]*>(.*?)</title>}mi.freeze
 
       def initialize(target, ports: nil, timeout: 2, http: Vexora::HTTP, services: DEFAULT_SERVICES)
         @target = target.to_s.strip
@@ -175,7 +175,7 @@ module Vexora
         entry
       end
 
-      def special_service(port, info, response, body)
+      def special_service(_port, info, response, body)
         if info[:path] == "/version" && response.code.to_i == 200
           parsed = parse_json(body)
           if parsed.is_a?(Hash) && (parsed["ApiVersion"] || parsed["Version"])
@@ -212,7 +212,7 @@ module Vexora
         nil
       end
 
-      def redis_probe(port, info)
+      def redis_probe(port, _info)
         socket = connect(port)
         return nil unless socket
 
@@ -231,7 +231,7 @@ module Vexora
         nil
       end
 
-      def memcached_probe(port, info)
+      def memcached_probe(port, _info)
         socket = connect(port)
         return nil unless socket
 

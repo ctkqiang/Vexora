@@ -620,7 +620,7 @@ make binaries                     # 或：bash script/build-binaries.sh dist
 - **`.github/workflows/ci.yml`**：在 push、PR 与手动触发时运行：
   - 在 `ubuntu-latest` 上测试 Ruby **2.6–4.0**，并在 `macos-15`、`windows-2025` 上测试 Ruby 4.0。
   - 运行 `make check`、`make mcp-test`，构建并验证 RubyGem 与两个通用可执行文件。
-  - 上传 `gem` 与 `universal-binaries` 工作流产物；RuboCop 作为提示性任务运行。
+  - 上传 `gem` 与 `universal-binaries` 工作流产物；RuboCop 对全仓库执行代码风格检查。
 - **`.github/workflows/release.yml`**：由 `v*` 标签触发（手动触发仅构建产物，不发布）：
   - 校验标签与 `lib/Vexora/version.rb` 中的 `Vexora::VERSION` 一致，运行完整测试并构建全部产物。
   - 配置 `RUBYGEMS_API_KEY` 仓库 Secret 时自动 `gem push` 到 RubyGems.org，否则打印提示并跳过。
@@ -628,7 +628,7 @@ make binaries                     # 或：bash script/build-binaries.sh dist
 
 ### GitLab CI
 
-- **`.gitlab-ci.yml`** 包含 `test`（Ruby 4.0 + 3.3）、提示性 `lint`、`build:gem`、`build:binaries` 以及仅标签触发的 `release:gem` 阶段。
+- **`.gitlab-ci.yml`** 包含 `test`（Ruby 4.0 + 3.3）、`lint`（RuboCop 1.93.0）、`build:gem`、`build:binaries` 以及仅标签触发的 `release:gem` 阶段。
 - `release:gem` 会校验标签与版本号一致；若配置了 GitLab CI/CD 变量 `RUBYGEMS_API_KEY` 则推送到 RubyGems.org；随后将 gem、通用二进制与 `SHA256SUMS` 上传到 GitLab Generic Package Registry，并创建关联这些资产的 GitLab Release。
 
 ### 发布流程

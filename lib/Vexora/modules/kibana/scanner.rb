@@ -62,9 +62,7 @@ module Vexora
         end
 
         findings = []
-        if detected
-          findings << finding("kibana_detected", "low", "Kibana detected", final_url: final_url)
-        end
+        findings << finding("kibana_detected", "low", "Kibana detected", final_url: final_url) if detected
         if version
           findings << finding("kibana_version_disclosed", "low",
                               "Kibana version #{version} is disclosed", version: version)

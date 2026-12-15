@@ -41,7 +41,7 @@ class WordpressScannerTest < Minitest::Test
       assert_equal ["twentytwentyfour"], result[:themes]
       assert_equal ["contact-form-7"], result[:plugins]
       assert_equal ["wp/v2"], result[:rest_namespaces]
-      assert_equal ["admin"], result[:users].map { |user| user[:slug] }
+      assert_equal(["admin"], result[:users].map { |user| user[:slug] })
       assert_equal 200, result[:endpoints][:rest]
       assert_equal 405, result[:endpoints][:xmlrpc]
       assert_includes types, "wordpress_detected"

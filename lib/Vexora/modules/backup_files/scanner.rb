@@ -105,8 +105,11 @@ module Vexora
           status: status,
           bytes: response.body.to_s.bytesize,
           content_type: response["content-type"],
-          description: exposed ? "Exposed #{kind.tr('_', ' ')} at #{path}" :
-                                 "Backup file exists but is protected at #{path}",
+          description: if exposed
+                         "Exposed #{kind.tr("_", " ")} at #{path}"
+                       else
+                         "Backup file exists but is protected at #{path}"
+                       end,
           mitre: Vexora::Mitre.techniques(MITRE)
         }
       end

@@ -63,7 +63,7 @@ class PrometheusScannerTest < Minitest::Test
       assert_includes types, "prometheus_rules_exposed"
       config_finding = scan[:findings].find { |finding| finding[:type] == "prometheus_config_secrets_exposed" }
       assert_equal "high", config_finding[:severity]
-      assert_equal ["T1046", "T1592.002", "T1213"], scan[:mitre].map { |technique| technique[:id] }
+      assert_equal(["T1046", "T1592.002", "T1213"], scan[:mitre].map { |technique| technique[:id] })
     end
   end
 
@@ -83,8 +83,8 @@ class PrometheusScannerTest < Minitest::Test
 
       assert scan[:prometheus]
       assert scan[:authentication_required]
-      assert_equal %w[prometheus_detected prometheus_version_disclosed],
-                   scan[:findings].map { |finding| finding[:type] }
+      assert_equal(%w[prometheus_detected prometheus_version_disclosed],
+                   scan[:findings].map { |finding| finding[:type] })
     end
   end
 

@@ -14,7 +14,7 @@ module Vexora
       INTERESTING = /
         admin|api|internal|backup|private|config|staging|dev|test|secret|hidden|debug|upload|export
       /ix.freeze
-      LOC = /<loc>\s*([^<\s]+)\s*<\/loc>/i.freeze
+      LOC = %r{<loc>\s*([^<\s]+)\s*</loc>}i.freeze
       INDEX = /<sitemapindex\b/i.freeze
       DOCUMENT = /<(?:urlset|sitemapindex)\b/i.freeze
       HTML_ENTITIES = {
@@ -42,7 +42,7 @@ module Vexora
 
           visited[location] = true
           body = fetch_body(location)
-          next unless body && body.match?(DOCUMENT)
+          next unless body&.match?(DOCUMENT)
 
           index = body.match?(INDEX)
           documents << { url: location, type: index ? "sitemap_index" : "urlset", bytes: body.bytesize }

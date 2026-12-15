@@ -23,7 +23,7 @@ class BackupFilesScannerTest < Minitest::Test
       assert_equal "high", by_path["/.env.bak"][:severity]
       assert_equal "backup_file", by_path["/.env.bak"][:type]
       assert_equal "medium", by_path["/config.php.bak"][:severity]
-      assert_equal ["T1595.003", "T1552.001", "T1213"], scan[:mitre].map { |technique| technique[:id] }
+      assert_equal(["T1595.003", "T1552.001", "T1213"], scan[:mitre].map { |technique| technique[:id] })
     end
   end
 
@@ -39,6 +39,6 @@ class BackupFilesScannerTest < Minitest::Test
     scan = Vexora::BackupFiles::Scanner.new("https://example.com", http: http, timeout: 2).scan
 
     assert scan[:soft404]
-    assert_equal ["/dump.sql"], scan[:findings].map { |finding| finding[:path] }
+    assert_equal(["/dump.sql"], scan[:findings].map { |finding| finding[:path] })
   end
 end

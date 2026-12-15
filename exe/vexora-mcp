@@ -13,8 +13,8 @@ $stdout.set_encoding("UTF-8") if $stdout.respond_to?(:set_encoding)
 # stdout is reserved for the JSON-RPC stream, so this goes to stderr and is
 # skipped when a client launches us over a pipe (not a TTY).
 if $stderr.tty?
-  $stderr.puts "Vexora MCP server v#{Vexora::VERSION} — waiting for JSON-RPC on stdin (Ctrl+C to exit)."
-  $stderr.puts "Point an MCP client at `ruby exe/vexora-mcp`, or run `make mcp-test` to verify."
+  warn "Vexora MCP server v#{Vexora::VERSION} — waiting for JSON-RPC on stdin (Ctrl+C to exit)."
+  warn "Point an MCP client at `ruby exe/vexora-mcp`, or run `make mcp-test` to verify."
 end
 
 Vexora::MCP::Server.new.run

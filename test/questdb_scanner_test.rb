@@ -36,7 +36,7 @@ class QuestdbScannerTest < Minitest::Test
       assert_includes types, "questdb_http_api_unauthenticated"
       finding = scan[:findings].find { |entry| entry[:type] == "questdb_http_api_unauthenticated" }
       assert_equal "high", finding[:severity]
-      assert_equal ["T1046", "T1592.002", "T1213"], scan[:mitre].map { |technique| technique[:id] }
+      assert_equal(["T1046", "T1592.002", "T1213"], scan[:mitre].map { |technique| technique[:id] })
     end
   end
 

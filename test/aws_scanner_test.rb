@@ -28,7 +28,7 @@ class AwsScannerTest < Minitest::Test
 
     assert_equal 2, result[:summary][:buckets]
     assert_equal 1, result[:summary][:public_buckets]
-    assert_equal ["acme-public"], result[:findings].map { |entry| entry[:bucket] }
+    assert_equal(["acme-public"], result[:findings].map { |entry| entry[:bucket] })
     assert_equal "high", finding[:severity]
     assert_equal ["cdn"], result[:cloudfront]
   end
