@@ -11,8 +11,16 @@ module Vexora
                "Detect exposed Firebase configuration and flag it for rules verification.",
                author: "哪吒网络安全的钟智强"
 
+      option "REDACT",
+             description: "Mask detected Firebase API keys in output (true/false)",
+             default: false
+
       def scanner_class
         Vexora::Firebase::Scanner
+      end
+
+      def scanner_options
+        super.merge(redact: truthy?(self["REDACT"]))
       end
     end
   end

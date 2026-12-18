@@ -7,7 +7,7 @@ module Vexora
     # Secrets reconnaissance module.
     #
     # Scans a target page (and its same-origin linked scripts) for exposed
-    # secrets and credentials. Matched values are redacted in the output.
+    # secrets and credentials. Values are returned verbatim unless REDACT is set.
     class Secrets < Vexora::Module
       describe "secrets",
                "Scan a target page and its same-origin scripts for exposed secrets and credentials.",
@@ -29,12 +29,17 @@ module Vexora
              description: "Maximum number of same-origin scripts to fetch",
              default: 25
 
+      option "REDACT",
+             description: "Mask matched values in output (true/false)",
+             default: false
+
       def run
         scanner = Vexora::Secrets::Scanner.new(
           self["TARGET"],
           max_redirects: self["MAX_REDIRECTS"].to_i,
           max_scripts: self["MAX_SCRIPTS"].to_i,
-          scan_scripts: truthy?(self["SCAN_SCRIPTS"])
+          scan_scripts: truthy?(self["SCAN_SCRIPTS"]),
+          redact: truthy?(self["REDACT"])
         )
 
         scanner.scan

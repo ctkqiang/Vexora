@@ -3,7 +3,7 @@
 # POC scanner used for testing for exposed secrets / credentials in a web
 # target (white box testing). Fetches the target page, follows same-origin
 # linked scripts, and matches a curated set of secret signatures. Matched
-# values are redacted before they are returned.
+# values are returned verbatim unless redaction is explicitly requested.
 
 require "net/http"
 require "uri"
@@ -222,11 +222,12 @@ module Vexora
 
       SCRIPT_SRC = /<script\b[^>]*\bsrc\s*=\s*["']([^"']+)["'][^>]*>/i.freeze
 
-      def initialize(url, max_redirects: 5, max_scripts: 25, scan_scripts: true)
+      def initialize(url, max_redirects: 5, max_scripts: 25, scan_scripts: true, redact: false)
         @url = normalize_url(url)
         @max_redirects = max_redirects
         @max_scripts = max_scripts
         @scan_scripts = scan_scripts
+        @redact = redact
       end
 
       def scan
@@ -340,7 +341,7 @@ module Vexora
                 confidence: signature[:confidence],
                 description: signature[:description],
                 mitre: Vexora::Mitre.techniques(signature[:mitre]),
-                value: redact(value),
+                value: @redact ? redact(value) : value,
                 occurrences: []
               }
 

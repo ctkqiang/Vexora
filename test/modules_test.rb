@@ -8,7 +8,8 @@ class ModulesTest < Minitest::Test
     cert_transparency cloud_buckets comments cookies cors crawler crossdomain csp
     datadog dns_records dnssec docker dom_sinks dot_git endpoints exposed_services
     favicon firebase forms github gitlab gitlab_api gitlab_ci grafana
-    graphql_schema host_header http_methods jenkins jwt k8s_dashboard kibana
+    graphql_schema host_header http_methods ii2bleed jenkins jwt k8s_dashboard
+    keycloak_version kibana
     known_vulns mdns method_override mixed_content mqtt mx_provider open_redirect
     passive_dns pii postmessage prometheus questdb rdap redirects report robots
     secrets security_headers security_txt sensitive_paths shodan sitemap

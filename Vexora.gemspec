@@ -12,7 +12,7 @@ Gem::Specification.new do |spec|
 
   spec.summary       = "Modular reconnaissance console and MCP server for authorized security testing"
   spec.description   = "Vexora is a modular reconnaissance console and Model Context Protocol (MCP) " \
-                       "server for authorized security testing. It bundles 84 passive, active, local radio, " \
+                       "server for authorized security testing. It bundles 86 passive, active, local radio, " \
                        "network, service, panel and platform-specific modules with MITRE ATT&CK mappings behind a " \
                        "Metasploit-style CLI and stdio MCP server."
   spec.homepage      = "https://github.com/ctkqiang/Vexora"

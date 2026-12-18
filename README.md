@@ -3,13 +3,13 @@
 > **English** | [简体中文](README_ZH.md)
 
 <p align="center">
-  <code>84 Recon Modules</code> · <code>MITRE ATT&amp;CK</code> · <code>MCP Server</code> · <code>RubyGems</code> · Ruby 2.6+ · zero runtime dependencies
+  <code>86 Recon Modules</code> · <code>MITRE ATT&amp;CK</code> · <code>MCP Server</code> · <code>RubyGems</code> · Ruby 2.6+ · zero runtime dependencies
 </p>
 
 <p align="center">
   <a href="https://rubygems.org/gems/Vexora"><img src="https://img.shields.io/gem/v/Vexora?color=red&label=rubygems" alt="RubyGems"></a>
   <img src="https://img.shields.io/badge/ruby-%3E%3D%202.6-CC342D" alt="Ruby >= 2.6">
-  <img src="https://img.shields.io/badge/modules-84-0A66C2" alt="84 Modules">
+  <img src="https://img.shields.io/badge/modules-86-0A66C2" alt="86 Modules">
   <img src="https://img.shields.io/badge/MCP-stdio%20JSON--RPC%202.0-8A2BE2" alt="MCP Server">
   <a href="LICENSE.txt"><img src="https://img.shields.io/badge/license-MIT-blue" alt="License"></a>
 </p>
@@ -17,11 +17,11 @@
 `Vexora` is a modular reconnaissance console and **Model Context Protocol (MCP)** server for authorized security testing: passive page/script inspection, response-header auditing, active probing, TLS/DNS checks, threat-intelligence enrichment, and platform-specific enumeration — all behind one Metasploit-style CLI and stdio MCP server.
 
 - **Zero runtime dependencies**: built entirely on the Ruby standard library (`Ruby >= 2.6.0`); install with a single `gem install Vexora` and run anywhere Ruby runs.
-- **84 modular scanners across 9 categories**: passive DOM/script/secret harvesting, HTTP security headers, bounded active probing (VCS metadata, backup files, sensitive paths), TLS/DNS and LAN service discovery (mDNS, SSDP, SSH, MQTT), public threat-intel enrichment (crt.sh, Wayback, RDAP, Shodan, Censys, NVD), platform fingerprinting (GitHub, GitLab, WordPress, AWS, Azure, Jenkins, Datadog, Docker), exposed admin panels and services (Spring Boot Actuator, Grafana, Kibana, Prometheus, QuestDB, Kubernetes Dashboard, port/service scan), local Wi-Fi/Bluetooth radio inventory, and full-run aggregators.
+- **86 modular scanners across 9 categories**: passive DOM/script/secret harvesting, HTTP security headers, bounded active probing (VCS metadata, backup files, sensitive paths, IIS2Bleed HTTP/2 range leak), TLS/DNS and LAN service discovery (mDNS, SSDP, SSH, MQTT), public threat-intel enrichment (crt.sh, Wayback, RDAP, Shodan, Censys, NVD), platform fingerprinting (GitHub, GitLab, WordPress, AWS, Azure, Jenkins, Datadog, Docker, Keycloak), exposed admin panels and services (Spring Boot Actuator, Grafana, Kibana, Prometheus, QuestDB, Kubernetes Dashboard, port/service scan), local Wi-Fi/Bluetooth radio inventory, and full-run aggregators.
 - **Metasploit-style console & scriptable CLI**: drive modules interactively with `use` / `set` / `run`, chain one-liners with `vexora -x "..."`, or automate engagements from resource scripts with `vexora -r recon.rc`.
 - **Built-in MITRE ATT&CK mapping**: 31 ATT&CK techniques in a single source of truth (`lib/Vexora/mitre.rb`), automatically attached to every module result and individual finding with resolved names and tactics.
-- **Callable by LLMs (`vexora-mcp`)**: ships a dependency-free MCP stdio server exposing **90 tools** (all 84 modules + 6 utility tools with `ToolAnnotations` and `structuredContent`), 5 read-only Resources, 2 resource templates, and 4 guided Prompts — plug straight into Claude Code, Claude Desktop, Cursor, Trae, OpenCode, VS Code/Copilot, Windsurf, Cline, Roo Code, or Zed.
-- **Safe & high-signal by design**: credentials and sensitive JWT claims are automatically redacted before output; active probes use non-destructive canaries (`recon-tool-canary.example`); path probing calibrates against soft-404 catch-alls; API-key modules fail loudly rather than silently returning empty results.
+- **Callable by LLMs (`vexora-mcp`)**: ships a dependency-free MCP stdio server exposing **92 tools** (all 86 modules + 6 utility tools with `ToolAnnotations` and `structuredContent`), 5 read-only Resources, 2 resource templates, and 4 guided Prompts — plug straight into Claude Code, Claude Desktop, Cursor, Trae, OpenCode, VS Code/Copilot, Windsurf, Cline, Roo Code, or Zed.
+- **Safe & high-signal by design**: secret values and JWT claims are returned verbatim by default for authorized testing; set `REDACT=true` on `secrets`, `firebase`, `jwt`, or `dot_git` to mask values, signatures, or embedded remote credentials. Active probes use non-destructive canaries (`recon-tool-canary.example`); path probing calibrates against soft-404 catch-alls; API-key modules fail loudly rather than silently returning empty results.
 - **Paper trail & clean terminal ergonomics**: `all` streams per-module progress and writes a verbose JSON log to `out/{timestamp}_{target}.log`; ANSI colour is enabled on TTYs and automatically falls back to plain text on pipes or when `NO_COLOR` is set.
 
 > ⚠️ Use only against targets you own or have **explicit written authorization** to assess. Active probing, enumeration, and external queries generate traffic logged by target infrastructure and WAFs.
@@ -90,7 +90,7 @@ Core passive, active, network, and platform modules require no keys. Optional en
 ```bash
 vexora                                                          # interactive console
 vexora --version                                                # print version
-vexora -x "show modules"                                        # list all 84 modules
+vexora -x "show modules"                                        # list all 86 modules
 vexora -x "use secrets; set TARGET https://example.com; run"    # run a single module
 vexora -x "use gitlab; set TARGET https://gitlab.example.com; run"
 vexora -x "use wordpress; set TARGET https://example.com; run"
@@ -139,7 +139,7 @@ vexora (datadog) ❯ run
 
 | Command | Description |
 | --- | --- |
-| `show modules` | List all 84 available reconnaissance modules |
+| `show modules` | List all 86 available reconnaissance modules |
 | `use <module>` | Select a module |
 | `show options` | Show options, current settings, and defaults for the selected module |
 | `set <OPTION> <value>` | Set a module option |
@@ -167,22 +167,22 @@ vexora (datadog) ❯ run
 
 ## Module Catalogue
 
-Vexora ships **84 modules** grouped into 9 categories. Every module accepts `TARGET`; additional options are optional and documented via `show options`. Local radio modules (`wifi`, `bluetooth`) expect a local interface or scope label as `TARGET` (e.g. `en0`, `hci0`, `local`) and reject URLs, so skip them in remote aggregate runs with `SKIP wifi,bluetooth`. Existing `github`, `jenkins`, `swagger` and `dot_git` modules remain available; `vcs_dirs` and `backup_files` complement them with non-Git VCS metadata and backup/dump discovery.
+Vexora ships **86 modules** grouped into 9 categories. Every module accepts `TARGET`; additional options are optional and documented via `show options`. Local radio modules (`wifi`, `bluetooth`) expect a local interface or scope label as `TARGET` (e.g. `en0`, `hci0`, `local`) and reject URLs, so skip them in remote aggregate runs with `SKIP wifi,bluetooth`. Existing `github`, `jenkins`, `swagger` and `dot_git` modules remain available; `vcs_dirs` and `backup_files` complement them with non-Git VCS metadata and backup/dump discovery.
 
 | Group | Count | Modules | What they do |
 | --- | :---: | --- | --- |
 | **Passive (page & scripts)** | 20 | `secrets`, `security_headers`, `cookies`, `tech_fingerprint`, `sri`, `source_maps`, `endpoints`, `firebase`, `cloud_buckets`, `third_parties`, `pii`, `comments`, `verbose_errors`, `mixed_content`, `websocket_endpoints`, `spa_routes`, `forms`, `dom_sinks`, `jwt`, `postmessage` | Fetch the target page and its same-origin scripts, then analyse response markup, headers, and client-side JavaScript. |
 | **Response headers** | 5 | `waf_cdn`, `cors`, `csp`, `cache_headers`, `redirects` | Fingerprint WAF/CDN/cache layers and flag weak CORS, CSP, caching, and redirect policies. |
-| **Active probing** | 21 | `sensitive_paths`, `api_docs`, `http_methods`, `robots`, `well_known`, `api_versions`, `swagger`, `graphql_schema`, `open_redirect`, `host_header`, `method_override`, `crawler`, `dot_git`, `gitlab`, `gitlab_api`, `gitlab_ci`, `crossdomain`, `security_txt`, `sitemap`, `vcs_dirs`, `backup_files` | Send a small, bounded set of HTTP requests to discover sensitive files, VCS metadata, backup archives/dumps, API schemas, metadata documents, and header/redirect/method-override behaviours. |
+| **Active probing** | 22 | `sensitive_paths`, `api_docs`, `http_methods`, `robots`, `well_known`, `api_versions`, `swagger`, `graphql_schema`, `open_redirect`, `host_header`, `method_override`, `crawler`, `dot_git`, `gitlab`, `gitlab_api`, `gitlab_ci`, `crossdomain`, `security_txt`, `sitemap`, `vcs_dirs`, `backup_files`, `ii2bleed` | Send a small, bounded set of HTTP requests to discover sensitive files, VCS metadata, backup archives/dumps, API schemas, metadata documents, and header/redirect/method-override behaviours, and detect IIS2Bleed HTTP/2 range over-reads with GET-only probes. |
 | **Network / TLS / DNS / Services** | 11 | `tls`, `tls_deep`, `dns_records`, `dnssec`, `mx_provider`, `zone_transfer`, `subdomain_takeover`, `mdns`, `ssdp`, `ssh`, `mqtt` | Inspect TLS certificates and deprecated protocols, resolve DNS records, evaluate SPF/DMARC/DNSSEC/MX posture, test AXFR zone transfers, flag dangling CNAMEs, discover mDNS/SSDP/UPnP services on the local link, audit SSH banner/KEXINIT algorithms, and check MQTT brokers for anonymous access. |
 | **External enrichment** | 9 | `subdomains`, `cert_transparency`, `wayback`, `favicon`, `passive_dns`, `shodan`, `censys`, `known_vulns`, `rdap` | Query public data sources (crt.sh, Wayback Machine, passive DNS, Shodan, Censys, RDAP, NVD) or compute pivot hashes (`mmh3` / MD5 / SHA256). |
-| **Platform** | 7 | `datadog`, `github`, `wordpress`, `aws`, `azure`, `jenkins`, `docker` | Fingerprint target platforms and enumerate their unauthenticated surface: Datadog SDKs/tokens, GitHub org/repo metadata, WordPress endpoints, public S3/Azure buckets, Jenkins consoles, and Docker Engine APIs. |
+| **Platform** | 8 | `datadog`, `github`, `wordpress`, `aws`, `azure`, `jenkins`, `docker`, `keycloak_version` | Fingerprint target platforms and enumerate their unauthenticated surface: Datadog SDKs/tokens, GitHub org/repo metadata, WordPress endpoints, public S3/Azure buckets, Jenkins consoles, Docker Engine APIs, and passive Keycloak version/CVE-2026-18963 exposure checks. |
 | **Exposed services & panels** | 7 | `exposed_services`, `spring_actuator`, `grafana`, `k8s_dashboard`, `kibana`, `prometheus`, `questdb` | Fingerprint exposed admin/data services and probe unauthenticated APIs: Spring Boot Actuator (including legacy paths), Grafana, Kibana, Prometheus, QuestDB (port 9000), Kubernetes Dashboard, plus a curated multi-port service scan with Redis/Memcached/Elasticsearch/Docker checks. |
 | **Local host & radio** | 2 | `wifi`, `bluetooth` | Inventory local radios without modifying them: nearby Wi-Fi security posture (open/WEP/legacy WPA/WPS, duplicate SSIDs) and Bluetooth adapter/paired-device state (discoverable/pairable). |
 | **Aggregator** | 2 | `report`, `all` | Run every non-aggregator module against a target and aggregate findings. `all` also streams progress and writes a verbose log to `out/{timestamp}_{target}.log`. |
 
 <details>
-<summary><strong>Full 84-module reference (click to expand)</strong></summary>
+<summary><strong>Full 86-module reference (click to expand)</strong></summary>
 
 | Module | Description |
 | --- | --- |
@@ -222,9 +222,11 @@ Vexora ships **84 modules** grouped into 9 categories. Every module accepts `TAR
 | `graphql_schema` | Detect GraphQL endpoints and dump the schema when introspection is enabled. |
 | `host_header` | Send spoofed `Host` / forwarding headers and detect reflection (host header injection). |
 | `http_methods` | Enumerate allowed HTTP methods (`OPTIONS` / `TRACE` / `HEAD`) and flag dangerous ones. |
+| `ii2bleed` | Detect IIS2Bleed (CVE-2026-145705) HTTP/2 multi-range over-read, prime `/WEB~1.CON`, and extract leaked `web.config`/`machineKey` evidence (GET-only). |
 | `jenkins` | Fingerprint Jenkins and probe the API, login, manage, and script-console surfaces. |
 | `jwt` | Find JWTs in the page and its scripts, then decode header and claims. |
 | `k8s_dashboard` | Fingerprint the Kubernetes Dashboard and probe its API for unauthenticated namespace, user, and settings access. |
+| `keycloak_version` | Fingerprint Keycloak, extract any disclosed version, and flag CVE-2026-18963 affected ranges (passive GET-only; no reset flow or account changes). |
 | `kibana` | Fingerprint Kibana, disclose its version, and check whether spaces and saved objects answer without authentication. |
 | `known_vulns` | Fingerprint the target, then look up known CVEs for detected software versions via NVD. |
 | `mdns` | Discover mDNS/DNS-SD service types and resolved instances advertised by a host on the local link. |
@@ -279,7 +281,7 @@ Vexora ships **84 modules** grouped into 9 categories. Every module accepts `TAR
 
 ### Design conventions & guardrails
 
-- **Automatic secret redaction**: credential-shaped values are masked before reaching output (e.g. `AKIA**************LE`). `jwt` decodes headers and claims while discarding signatures and redacting sensitive claims (`sub`, `email`, etc.). `dot_git` redacts credentials embedded in remote URLs.
+- **Optional secret redaction**: matched values are returned verbatim by default; add `REDACT=true` to `secrets`, `firebase`, `jwt`, or `dot_git` to mask credential-shaped values (e.g. `AKIA**************LE`), sensitive JWT claims/signatures (`sub`, `email`, etc.), or credentials embedded in remote URLs before sharing output.
 - **Soft-404 calibration**: `sensitive_paths` first probes a random non-existent path so catch-all HTTP `200` responses do not flood results with false positives.
 - **Non-destructive canaries**: `cors`, `open_redirect`, and `host_header` inject a harmless `recon-tool-canary.example` marker and report a finding only when the canary is reflected or honoured.
 - **Non-judgmental Firebase reporting**: Firebase client API keys are public by design, so `firebase` surfaces the configuration and directs the owner to verify Realtime Database / Firestore / Storage security rules rather than claiming an automatic vulnerability.
@@ -288,7 +290,7 @@ Vexora ships **84 modules** grouped into 9 categories. Every module accepts `TAR
 
 ### Secrets & structured JSON output
 
-`secrets` fetches the target page, follows same-origin `<script src="...">` references (configurable via `SCAN_SCRIPTS` and `MAX_SCRIPTS`), and matches curated signatures for AWS, Google, GitHub, GitLab, Slack, Stripe, Square, Datadog, SendGrid, Mailgun, Mailchimp, Twilio, JWTs, private key blocks, basic-auth URLs, and generic secret assignments.
+`secrets` fetches the target page, follows same-origin `<script src="...">` references (configurable via `SCAN_SCRIPTS` and `MAX_SCRIPTS`), and matches curated signatures for AWS, Google, GitHub, GitLab, Slack, Stripe, Square, Datadog, SendGrid, Mailgun, Mailchimp, Twilio, JWTs, private key blocks, basic-auth URLs, and generic secret assignments. Matched values are returned verbatim unless `REDACT=true` is set.
 
 ```json
 {
@@ -303,7 +305,7 @@ Vexora ships **84 modules** grouped into 9 categories. Every module accepts `TAR
         { "id": "T1552.001", "name": "Unsecured Credentials: Credentials In Files", "tactic": "Credential Access" },
         { "id": "T1078.004", "name": "Valid Accounts: Cloud Accounts", "tactic": "Defense Evasion, Persistence, Privilege Escalation, Initial Access" }
       ],
-      "value": "AKIA**************LE",
+      "value": "AKIAIOSFODNN7EXAMPLE",
       "occurrences": [{ "source": "https://example.com/app.js", "line": 12 }]
     }
   ]
@@ -317,7 +319,7 @@ Four modules focus on self-hosted GitLab instances and exposed repositories:
 - **`gitlab`**: fingerprints the instance (headers, `gon.gitlab_url`, `/users/sign_in`) and flags version disclosure, open self-service sign-up, and public health endpoints.
 - **`gitlab_api`**: probes `/api/v4/` (`/version`, `/metadata`, `/projects`, `/users`, `/groups`, `/user`) for unauthenticated disclosure and user enumeration.
 - **`gitlab_ci`**: fetches exposed `.gitlab-ci.yml` files and summarises jobs, stages, `include:` targets, deploy jobs, and referenced `$VARIABLES`.
-- **`dot_git`**: detects exposed `/.git/` directories, reports readable artefacts (`HEAD`, `config`, `index`, etc.), and lists remote URLs with embedded credentials redacted.
+- **`dot_git`**: detects exposed `/.git/` directories, reports readable artefacts (`HEAD`, `config`, `index`, etc.), and lists remote URLs (set `REDACT=true` to mask embedded credentials).
 
 ### Platform modules
 
@@ -385,6 +387,7 @@ Every module and finding signature maps to **MITRE ATT&CK** techniques resolved 
 | `sensitive_paths` | exposed file / endpoint | T1595.002, T1595.003, T1552.001 |
 | `api_docs` | `swagger_spec`, `openapi_spec`, `api_docs`, `graphql`, `graphql_ui` | T1596, T1213 |
 | `http_methods` | `options_allow`, `trace_enabled` | T1595.002 |
+| `ii2bleed` | `iis2bleed_memory_disclosure`, `iis2bleed_machine_key_exposed`, `iis2bleed_connection_strings_exposed` | T1595.002, T1552.001 |
 | `subdomains` | certificate transparency names | T1596.001 |
 | `wayback` | historical URLs | T1593, T1596 |
 | `dns_records` | DNS records / SPF / DMARC | T1590.002 |
@@ -429,6 +432,7 @@ Every module and finding signature maps to **MITRE ATT&CK** techniques resolved 
 | `k8s_dashboard` | `k8s_dashboard_detected`, `k8s_dashboard_unauthenticated`, `k8s_dashboard_api_accessible` | T1046, T1592.002 |
 | `grafana` | `grafana_detected`, `grafana_version_disclosed`, `grafana_anonymous_access`, `grafana_datasources_exposed`, `grafana_users_exposed` | T1046, T1592.002, T1213 |
 | `kibana` | `kibana_detected`, `kibana_version_disclosed`, `kibana_spaces_exposed`, `kibana_saved_objects_exposed` | T1046, T1592.002, T1213 |
+| `keycloak_version` | `keycloak_detected`, `keycloak_version_disclosed`, `keycloak_affected_version` | T1592.002 |
 | `prometheus` | `prometheus_detected`, `prometheus_version_disclosed`, `prometheus_config_exposed`, `prometheus_config_secrets_exposed`, `prometheus_targets_exposed`, `prometheus_rules_exposed` | T1046, T1592.002, T1213 |
 | `questdb` | `questdb_detected`, `questdb_version_disclosed`, `questdb_console_exposed`, `questdb_http_api_unauthenticated` | T1046, T1592.002, T1213 |
 | `exposed_services` | `service_port_open`, `admin_service_exposed`, `database_service_exposed`, `redis_unauthenticated`, `memcached_unauthenticated`, `elasticsearch_exposed`, `docker_api_unauthenticated` | T1046 |
@@ -450,7 +454,7 @@ Every module and finding signature maps to **MITRE ATT&CK** techniques resolved 
 | `T1528` Steal Application Access Token | `datadog`, `jwt`, `secrets` |
 | `T1530` Data from Cloud Storage | `aws`, `azure`, `cloud_buckets`, `firebase` |
 | `T1539` Steal Web Session Cookie | `cookies` |
-| `T1552.001` Unsecured Credentials: Credentials In Files | `backup_files`, `dot_git`, `gitlab_ci`, `jwt`, `secrets`, `sensitive_paths`, `spring_actuator`, `vcs_dirs` |
+| `T1552.001` Unsecured Credentials: Credentials In Files | `backup_files`, `dot_git`, `gitlab_ci`, `ii2bleed`, `jwt`, `secrets`, `sensitive_paths`, `spring_actuator`, `vcs_dirs` |
 | `T1552.004` Unsecured Credentials: Private Keys | `secrets` |
 | `T1584.001` Compromise Infrastructure: Domains | `subdomain_takeover` |
 | `T1589.002` Gather Victim Identity Information: Email Addresses | `pii` |
@@ -458,10 +462,10 @@ Every module and finding signature maps to **MITRE ATT&CK** techniques resolved 
 | `T1590.002` Gather Victim Network Information: DNS | `dns_records`, `dnssec`, `mx_provider`, `zone_transfer` |
 | `T1590.005` Gather Victim Network Information: IP Addresses | `censys`, `shodan` |
 | `T1592.001` Gather Victim Host Information: Hardware | `bluetooth` |
-| `T1592.002` Gather Victim Host Information: Software | `cache_headers`, `comments`, `cors`, `csp`, `datadog`, `docker`, `dom_sinks`, `forms`, `gitlab`, `grafana`, `jenkins`, `k8s_dashboard`, `kibana`, `mixed_content`, `mqtt`, `postmessage`, `prometheus`, `questdb`, `redirects`, `secrets`, `security_headers`, `source_maps`, `spring_actuator`, `ssh`, `tech_fingerprint`, `third_parties`, `tls`, `verbose_errors`, `waf_cdn`, `wordpress` |
+| `T1592.002` Gather Victim Host Information: Software | `cache_headers`, `comments`, `cors`, `csp`, `datadog`, `docker`, `dom_sinks`, `forms`, `gitlab`, `grafana`, `jenkins`, `k8s_dashboard`, `keycloak_version`, `kibana`, `mixed_content`, `mqtt`, `postmessage`, `prometheus`, `questdb`, `redirects`, `secrets`, `security_headers`, `source_maps`, `spring_actuator`, `ssh`, `tech_fingerprint`, `third_parties`, `tls`, `verbose_errors`, `waf_cdn`, `wordpress` |
 | `T1593` Search Open Websites/Domains | `wayback` |
 | `T1593.003` Search Open Websites/Domains: Code Repositories | `github` |
-| `T1595.002` Active Scanning: Vulnerability Scanning | `crawler`, `crossdomain`, `host_header`, `http_methods`, `known_vulns`, `method_override`, `open_redirect`, `sensitive_paths`, `tls_deep` |
+| `T1595.002` Active Scanning: Vulnerability Scanning | `crawler`, `crossdomain`, `host_header`, `http_methods`, `ii2bleed`, `known_vulns`, `method_override`, `open_redirect`, `sensitive_paths`, `tls_deep` |
 | `T1595.003` Active Scanning: Wordlist Scanning | `backup_files`, `sensitive_paths`, `vcs_dirs` |
 | `T1596` Search Open Technical Databases | `api_docs`, `api_versions`, `aws`, `azure`, `censys`, `endpoints`, `favicon`, `github`, `gitlab`, `gitlab_api`, `graphql_schema`, `jenkins`, `rdap`, `robots`, `security_txt`, `shodan`, `sitemap`, `spa_routes`, `swagger`, `wayback`, `websocket_endpoints`, `well_known`, `wordpress` |
 | `T1596.001` Search Open Technical Databases: DNS/Passive DNS | `passive_dns`, `subdomains` |
@@ -674,7 +678,7 @@ printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"l
 
 | Kind | Name / URI | Purpose |
 | --- | --- | --- |
-| **Tools (84)** | `<module>` (e.g. `secrets`, `wordpress`, `github`, `all`) | One typed tool per Vexora module (`vexora_<module>` aliases also accepted) |
+| **Tools (86)** | `<module>` (e.g. `secrets`, `wordpress`, `github`, `all`) | One typed tool per Vexora module (`vexora_<module>` aliases also accepted) |
 | **Utility tools (6)** | `list_modules`, `search_modules`, `module_info`, `run_module`, `run_modules`, `console` | Catalogue discovery and keyword/MITRE search, option inspection, single/batched dispatch, and scripted console execution |
 | **Resources (5)** | `vexora://modules`, `vexora://mitre`, `vexora://readme`, `vexora://version`, `vexora://changelog` | Read-only JSON module catalogue, complete MITRE ATT&CK map, README, version, and changelog |
 | **Resource templates (2)** | `vexora://modules/{module}`, `vexora://mitre/{technique}` | Per-module options/MITRE summary and per-technique metadata with mapped modules |
@@ -719,7 +723,7 @@ end
 ```bash
 make help         # list all Makefile targets
 make check        # syntax-check all Ruby files (ruby -c)
-make test         # syntax check + full Minitest suite (94 test files, verbose)
+make test         # syntax check + full Minitest suite (96 test files, verbose)
 make lint         # check style with RuboCop
 make format       # auto-correct style with RuboCop (-A)
 make run          # launch interactive console from local checkout
@@ -750,7 +754,7 @@ Vexora/
 │   └── Vexora/
 │       ├── framework/          # Console, Module DSL, PageModule base, Registry
 │       ├── mcp/                # MCP JSON-RPC server, ToolRegistry, per-client JSON configs
-│       ├── modules/            # 84 self-contained reconnaissance modules + scanners
+│       ├── modules/            # 86 self-contained reconnaissance modules + scanners
 │       ├── run_all/            # `all` runner & timestamped log writer
 │       ├── http.rb             # Shared HTTP client & redirect handling
 │       ├── probe.rb            # Active HTTP probe helpers
@@ -759,7 +763,7 @@ Vexora/
 │       ├── mitre.rb            # Complete MITRE ATT&CK technique reference & index
 │       ├── theme.rb            # ANSI colour theme & TTY/NO_COLOR handling
 │       └── version.rb          # Gem version constant
-├── test/                       # 94 Minitest files + in-process FakeServer helper
+├── test/                       # 96 Minitest files + in-process FakeServer helper
 ├── bin/                        # Development helpers (setup, console)
 ├── script/
 │   └── build-binaries.sh       # OCRAN + CosmoRuby universal binary builder

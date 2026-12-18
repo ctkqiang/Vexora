@@ -41,7 +41,7 @@ module Vexora
             type: "firebase_config",
             category: "cloud",
             key: key,
-            value: redact(key, value),
+            value: @redact ? redact(key, value) : value,
             source: resource[:url],
             mitre: Vexora::Mitre.techniques(MITRE)
           }

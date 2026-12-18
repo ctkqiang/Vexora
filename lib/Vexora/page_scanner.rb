@@ -8,11 +8,12 @@ module Vexora
   # receives the Net::HTTP response and the list of fetched resources
   # (`{ url:, content: }`).
   class PageScanner
-    def initialize(url, max_redirects: 5, max_scripts: 25, scan_scripts: true)
+    def initialize(url, max_redirects: 5, max_scripts: 25, scan_scripts: true, redact: false)
       @url = Vexora::HTTP.normalize(url)
       @max_redirects = max_redirects
       @max_scripts = max_scripts
       @scan_scripts = scan_scripts
+      @redact = redact
     end
 
     def scan

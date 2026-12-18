@@ -12,9 +12,22 @@ module Vexora
 
       option "TARGET", description: "Target URL to scan", required: true
       option "TIMEOUT", description: "Per-request timeout in seconds", default: 10
+      option "REDACT",
+             description: "Mask credentials embedded in remote URLs (true/false)",
+             default: false
 
       def run
-        Vexora::DotGit::Scanner.new(self["TARGET"], timeout: self["TIMEOUT"].to_i).scan
+        Vexora::DotGit::Scanner.new(
+          self["TARGET"],
+          timeout: self["TIMEOUT"].to_i,
+          redact: truthy?(self["REDACT"])
+        ).scan
+      end
+
+      private
+
+      def truthy?(value)
+        %w[1 true yes y on].include?(value.to_s.strip.downcase)
       end
     end
   end

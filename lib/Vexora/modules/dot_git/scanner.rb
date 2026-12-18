@@ -6,7 +6,7 @@ require "Vexora/probe"
 module Vexora
   module DotGit
     # Detects an exposed /.git/ directory and reports the artefacts that leak
-    # source code, refs and (redacted) remote credentials.
+    # source code, refs and remote URLs (credentials are optionally redacted).
     class Scanner
       MITRE = %w[T1552.001 T1213].freeze
 
@@ -20,10 +20,11 @@ module Vexora
         "/.git/description" => :description
       }.freeze
 
-      def initialize(url, http: Vexora::HTTP, timeout: 10)
+      def initialize(url, http: Vexora::HTTP, timeout: 10, redact: false)
         @base = Vexora::HTTP.normalize(url)
         @http = http
         @timeout = timeout
+        @redact = redact
       end
 
       def scan
@@ -37,7 +38,7 @@ module Vexora
           exposed: exposed,
           cloneable: exposed && found.key?(:index),
           artifacts: exposed ? found.keys.map(&:to_s) : [],
-          remotes: exposed ? redacted_remotes(found[:config]) : [],
+          remotes: exposed ? exposed_remotes(found[:config]) : [],
           findings: exposed ? findings(found) : [],
           mitre: Vexora::Mitre.techniques(MITRE)
         }
@@ -51,10 +52,11 @@ module Vexora
         body.match?(%r{\Aref:\s+refs/}) || body.match?(/\A[0-9a-f]{40}\s*\z/)
       end
 
-      def redacted_remotes(config)
+      def exposed_remotes(config)
         return [] unless config
 
-        config.scan(/url\s*=\s*(\S+)/).flatten.map { |url| redact(url) }
+        urls = config.scan(/url\s*=\s*(\S+)/).flatten
+        @redact ? urls.map { |url| redact(url) } : urls
       end
 
       # Strips any userinfo (credentials) embedded in a remote URL.

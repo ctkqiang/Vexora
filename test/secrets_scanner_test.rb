@@ -29,7 +29,7 @@ class SecretsScannerTest < Minitest::Test
     assert_equal "AKIA#{"*" * 14}LE", subject.send(:redact, "AKIAIOSFODNN7EXAMPLE")
   end
 
-  def test_detects_and_redacts_across_page_and_same_origin_script
+  def test_detects_raw_values_across_page_and_same_origin_script
     page = "<html>\n<body>\n<p>AKIAIOSFODNN7EXAMPLE</p>\n" \
            "<script src=\"/app.js\"></script>\n</body></html>"
     script = "<script>\nvar t = \"ghp_abcdefghijklmnopqrstuvwxyz0123456789\";\n</script>"
@@ -43,7 +43,7 @@ class SecretsScannerTest < Minitest::Test
       assert_equal({ "aws_access_key_id" => 1, "github_token" => 1 }, result[:summary][:by_type])
 
       aws = result[:findings].find { |f| f[:type] == "aws_access_key_id" }
-      assert_equal "AKIA#{"*" * 14}LE", aws[:value]
+      assert_equal "AKIAIOSFODNN7EXAMPLE", aws[:value]
       assert_equal "cloud", aws[:category]
       assert_equal "high", aws[:confidence]
       assert_equal(%w[T1552.001 T1078.004], aws[:mitre].map { |m| m[:id] })
@@ -51,11 +51,22 @@ class SecretsScannerTest < Minitest::Test
       assert_equal server.url, aws[:occurrences].first[:source]
 
       github = result[:findings].find { |f| f[:type] == "github_token" }
-      assert github[:value].start_with?("ghp_")
-      assert github[:value].end_with?("89")
-      assert_equal 40, github[:value].length
+      assert_equal "ghp_abcdefghijklmnopqrstuvwxyz0123456789", github[:value]
       assert_equal 2, github[:occurrences].first[:line]
       assert_equal server.url("/app.js"), github[:occurrences].first[:source]
+    end
+  end
+
+  def test_redacts_values_when_requested
+    body = "AKIAIOSFODNN7EXAMPLE ghp_abcdefghijklmnopqrstuvwxyz0123456789"
+
+    FakeServer.serve("/" => { body: body }) do |server|
+      result = scanner(server.url, redact: true).scan
+      by_type = result[:findings].to_h { |finding| [finding[:type], finding[:value]] }
+
+      assert_equal "AKIA#{"*" * 14}LE", by_type["aws_access_key_id"]
+      assert by_type["github_token"].end_with?("89")
+      assert_includes by_type["github_token"], "*"
     end
   end
 

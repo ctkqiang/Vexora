@@ -7,7 +7,7 @@ class FirebaseScannerTest < Minitest::Test
     Vexora::Firebase::Scanner.new(url, **options)
   end
 
-  def test_detects_and_redacts_firebase_config
+  def test_detects_firebase_config_with_raw_values_by_default
     body = <<~JS
       <html><script>
       const firebaseConfig = {
@@ -28,10 +28,21 @@ class FirebaseScannerTest < Minitest::Test
       assert result[:detected]
       assert_equal "demo-project", by_key["projectId"]
       assert_equal "demo-project.firebaseapp.com", by_key["authDomain"]
-      assert by_key["apiKey"].include?("*")
-      refute_equal "AIzaSyA1234567890abcdefghijklmnopqrstuv", by_key["apiKey"]
+      assert_equal "AIzaSyA1234567890abcdefghijklmnopqrstuv", by_key["apiKey"]
       assert_equal(%w[T1078.004 T1530], result[:findings].first[:mitre].map { |m| m[:id] })
       assert_match(/verify/i, result[:note])
+    end
+  end
+
+  def test_redacts_firebase_api_key_when_requested
+    body = '<html><script>const firebaseConfig = { apiKey: "AIzaSyA1234567890abcdefghijklmnopqrstuv" };</script></html>'
+
+    FakeServer.serve("/" => { body: body }) do |server|
+      result = scanner(server.url, redact: true).scan
+      finding = result[:findings].find { |entry| entry[:key] == "apiKey" }
+
+      assert finding[:value].include?("*")
+      refute_equal "AIzaSyA1234567890abcdefghijklmnopqrstuv", finding[:value]
     end
   end
 

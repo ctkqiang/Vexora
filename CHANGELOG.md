@@ -25,11 +25,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `prometheus`: Prometheus fingerprinting and exposed buildinfo, scrape config, targets and rules checks.
 - `questdb`: QuestDB detection on port 9000 with version disclosure and a read-only `SELECT 1` `/exec` canary.
 - `exposed_services`: curated multi-port service scan with HTTP fingerprinting and unauthenticated Redis/Memcached/Elasticsearch/Docker checks.
+- `ii2bleed`: GET-only HTTP/2 multi-range probe for IIS2Bleed (CVE-2026-145705) that detects wrapped `Content-Range` markers and extracts leaked `web.config` `machineKey`, `connectionStrings`, `pages` and framework settings.
+- `keycloak_version`: passive GET-only Keycloak fingerprint/version check that flags CVE-2026-18963 affected ranges (26.0.0–26.4.14, 26.5.0–26.6.5, 26.7.0–26.7.1) without exercising the reset-credentials flow or modifying accounts.
 - MITRE ATT&CK mappings for `T1016`, `T1046`, and `T1592.001`.
 - GitHub Actions CI/release workflows (`.github/workflows/ci.yml`, `.github/workflows/release.yml`) covering Ruby 2.6–4.0 on Linux plus macOS/Windows, gem publishing and GitHub Release assets.
 - GitLab CI pipeline (`.gitlab-ci.yml`) with tests, gem/binary builds, Generic Package Registry uploads and tag-triggered releases.
 - Universal cross-platform single-file binaries via OCRAN + CosmoRuby (`script/build-binaries.sh`, `make binaries`) producing `vexora`/`vexora-mcp` `.com` executables for Linux, macOS and Windows.
 - MCP server upgrades: `search_modules` and `run_modules` utility tools (6 utility tools / 90 tools total), resource templates for `vexora://modules/{module}` and `vexora://mitre/{technique}`, version/changelog resources, and `web_recon`/`exposed_panels_recon`/`local_radio_recon` prompts.
+
+### Changed
+
+- Secret-oriented modules (`secrets`, `firebase`, `jwt`, `dot_git`) now return raw values by default; set `REDACT=true` to restore masking of secret values, sensitive JWT claims/signatures and embedded remote URL credentials.
 
 ### Fixed
 

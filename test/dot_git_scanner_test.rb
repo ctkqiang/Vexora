@@ -23,13 +23,28 @@ class DotGitScannerTest < Minitest::Test
       assert result[:exposed]
       assert result[:cloneable]
       assert_includes result[:artifacts], "config"
-      assert_equal ["https://[redacted]@gitlab.example.com/group/proj.git"], result[:remotes]
+      assert_equal ["https://user:secret@gitlab.example.com/group/proj.git"], result[:remotes]
 
       types = result[:findings].map { |finding| finding[:type] }
       assert_includes types, "git_directory_exposed"
       assert_includes types, "git_config_exposed"
       assert_includes types, "git_index_exposed"
       assert_includes types, "git_logs_exposed"
+    end
+  end
+
+  def test_redacts_remote_credentials_when_requested
+    routes = {
+      "/.git/HEAD" => { body: "ref: refs/heads/main\n" },
+      "/.git/config" => {
+        body: "[remote \"origin\"]\n\turl = https://user:secret@gitlab.example.com/group/proj.git\n"
+      }
+    }
+
+    FakeServer.serve(routes) do |server|
+      result = scanner(server.url, redact: true).scan
+
+      assert_equal ["https://[redacted]@gitlab.example.com/group/proj.git"], result[:remotes]
     end
   end
 

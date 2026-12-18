@@ -80,6 +80,8 @@ class McpServerTest < Minitest::Test
 
     assert_includes secrets.dig("inputSchema", "required"), "TARGET"
     assert_equal "boolean", secrets.dig("inputSchema", "properties", "SCAN_SCRIPTS", "type")
+    assert_equal "boolean", secrets.dig("inputSchema", "properties", "REDACT", "type")
+    assert_equal false, secrets.dig("inputSchema", "properties", "REDACT", "default")
     assert_equal "integer", wordpress.dig("inputSchema", "properties", "TIMEOUT", "type")
     assert_equal "integer", crawler.dig("inputSchema", "properties", "MAX_PAGES", "type")
     mqtt = tools.find { |tool| tool["name"] == "mqtt" }
@@ -87,6 +89,9 @@ class McpServerTest < Minitest::Test
     assert_equal "boolean", mqtt.dig("inputSchema", "properties", "TLS", "type")
     assert_equal "integer", mqtt.dig("inputSchema", "properties", "PORT", "type")
     assert_equal "integer", ssh.dig("inputSchema", "properties", "PORT", "type")
+    ii2bleed = tools.find { |tool| tool["name"] == "ii2bleed" }
+    assert_equal "integer", ii2bleed.dig("inputSchema", "properties", "STEP", "type")
+    assert_equal "integer", ii2bleed.dig("inputSchema", "properties", "MAX_STEPS", "type")
     assert_equal "object", secrets.dig("inputSchema", "type")
     assert_equal false, secrets.dig("inputSchema", "additionalProperties")
   end
